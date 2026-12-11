@@ -1,0 +1,638 @@
+{
+  "elapsed_s": 91.28,
+  "seeds": [
+    76112501,
+    76112502,
+    76112503,
+    76112504,
+    76112505
+  ],
+  "variants": {
+    "greedy_cost": {
+      "by_protocol": {
+        "upper": {
+          "mean_pct_worse_than_ocm": {
+            "ud_total_cost": 30.363,
+            "mean_task_delay_s": 31.502,
+            "ud_cumulative_energy_j": 1.826,
+            "suav_mean_energy_j": 0.424
+          },
+          "min_pct_worse": {
+            "ud_total_cost": 15.335,
+            "mean_task_delay_s": 15.22,
+            "ud_cumulative_energy_j": -47.644,
+            "suav_mean_energy_j": -6.754
+          },
+          "max_pct_worse": {
+            "ud_total_cost": 35.305,
+            "mean_task_delay_s": 37.314,
+            "ud_cumulative_energy_j": 74.683,
+            "suav_mean_energy_j": 4.912
+          },
+          "mean_wall_ms": 16.29,
+          "mean_infeas_quota_rate_pct": 14.68,
+          "jv_mean_wall_ms": 22.58,
+          "jv_mean_infeas_rate_pct": 0.42
+        },
+        "fixed": {
+          "mean_pct_worse_than_ocm": {
+            "ud_total_cost": 20.945,
+            "mean_task_delay_s": 21.21,
+            "ud_cumulative_energy_j": 12.26,
+            "suav_mean_energy_j": -0.822
+          },
+          "min_pct_worse": {
+            "ud_total_cost": 9.415,
+            "mean_task_delay_s": 9.283,
+            "ud_cumulative_energy_j": -28.99,
+            "suav_mean_energy_j": -9.311
+          },
+          "max_pct_worse": {
+            "ud_total_cost": 27.646,
+            "mean_task_delay_s": 30.16,
+            "ud_cumulative_energy_j": 64.494,
+            "suav_mean_energy_j": 4.956
+          },
+          "mean_wall_ms": 15.15,
+          "mean_infeas_quota_rate_pct": 22.87,
+          "jv_mean_wall_ms": 23.69,
+          "jv_mean_infeas_rate_pct": 2.71
+        }
+      },
+      "total_rem_viol": 0,
+      "total_slots_gt220": 0,
+      "ocm_jv_wins_of_100": {
+        "ud_total_cost": 25,
+        "mean_task_delay_s": 25,
+        "ud_cumulative_energy_j": 14,
+        "suav_mean_energy_j": 12
+      },
+      "ocm_jv_total_wins_of_100": 76,
+      "per_condition": {
+        "M20_D0.2-1_F20": {
+          "ud_total_cost": 2.3337959586172623,
+          "mean_task_delay_s": 0.1645391508722585,
+          "ud_cumulative_energy_j": 10.082615468547623,
+          "suav_mean_energy_j": 147.0080827647143,
+          "wall_mean_ms": 14.002293856581673,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.029224495635999426
+        },
+        "M40_D0.2-1_F20": {
+          "ud_total_cost": 8.905512190036557,
+          "mean_task_delay_s": 0.31012850306367395,
+          "ud_cumulative_energy_j": 73.97136808456222,
+          "suav_mean_energy_j": 160.09238380687097,
+          "wall_mean_ms": 15.22116026491858,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.1060852932842165
+        },
+        "M60_D0.2-1_F20": {
+          "ud_total_cost": 18.060369087417087,
+          "mean_task_delay_s": 0.41615169329255874,
+          "ud_cumulative_energy_j": 193.9993230432088,
+          "suav_mean_energy_j": 175.17820876400555,
+          "wall_mean_ms": 15.78358442755416,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.18590513889870644
+        },
+        "M80_D0.2-1_F20": {
+          "ud_total_cost": 26.522533700358093,
+          "mean_task_delay_s": 0.44686296435094564,
+          "ud_cumulative_energy_j": 499.4025655683812,
+          "suav_mean_energy_j": 172.58344304478317,
+          "wall_mean_ms": 16.780179981375113,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.21686533904000566
+        },
+        "M100_D0.2-1_F20": {
+          "ud_total_cost": 34.40302514560732,
+          "mean_task_delay_s": 0.4552346898884254,
+          "ud_cumulative_energy_j": 845.5322844725155,
+          "suav_mean_energy_j": 169.47765003831896,
+          "wall_mean_ms": 18.087048511952162,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.23138655165099342
+        },
+        "M60_D0.2-0.2_F20": {
+          "ud_total_cost": 6.076024423886493,
+          "mean_task_delay_s": 0.14124731871229232,
+          "ud_cumulative_energy_j": 47.87901265673845,
+          "suav_mean_energy_j": 145.62222200755198,
+          "wall_mean_ms": 17.990777152823284,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.0
+        },
+        "M60_D0.2-0.4_F20": {
+          "ud_total_cost": 9.273471556314622,
+          "mean_task_delay_s": 0.2164236715915754,
+          "ud_cumulative_energy_j": 61.22578315615213,
+          "suav_mean_energy_j": 154.14736686383586,
+          "wall_mean_ms": 17.900322397006676,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.01755503645501522
+        },
+        "M60_D0.2-0.6_F20": {
+          "ud_total_cost": 12.336837082776665,
+          "mean_task_delay_s": 0.28760460141450783,
+          "ud_cumulative_energy_j": 85.8146077891121,
+          "suav_mean_energy_j": 162.54826675402091,
+          "wall_mean_ms": 17.033465662505478,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.10215776441457375
+        },
+        "M60_D0.2-0.8_F20": {
+          "ud_total_cost": 15.249828683737448,
+          "mean_task_delay_s": 0.35373800830854163,
+          "ud_cumulative_energy_j": 130.94411159289922,
+          "suav_mean_energy_j": 169.15137339423228,
+          "wall_mean_ms": 16.608631510520354,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.1382395586519079
+        },
+        "M60_D0.2-1_F10": {
+          "ud_total_cost": 20.122156538817546,
+          "mean_task_delay_s": 0.4447356413283233,
+          "ud_cumulative_energy_j": 481.0865343426561,
+          "suav_mean_energy_j": 151.99185653785528,
+          "wall_mean_ms": 14.520048918901011,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.31239400791407573
+        },
+        "M60_D0.2-1_F15": {
+          "ud_total_cost": 19.407302216964794,
+          "mean_task_delay_s": 0.44052704572249934,
+          "ud_cumulative_energy_j": 301.7220988732735,
+          "suav_mean_energy_j": 165.85643166936902,
+          "wall_mean_ms": 15.834524919977412,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.20565371024734982
+        },
+        "M60_D0.2-1_F25": {
+          "ud_total_cost": 16.71306352660712,
+          "mean_task_delay_s": 0.39169196312180354,
+          "ud_cumulative_energy_j": 87.33369183045588,
+          "suav_mean_energy_j": 172.3612297558363,
+          "wall_mean_ms": 15.776340660871938,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.20452133305030779
+        },
+        "M60_D0.2-1_F30": {
+          "ud_total_cost": 15.708093846688604,
+          "mean_task_delay_s": 0.36835706336370977,
+          "ud_cumulative_energy_j": 79.0323951375984,
+          "suav_mean_energy_j": 172.7075931817567,
+          "wall_mean_ms": 16.242249535629526,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.1577793493635078
+        },
+        "M20_D1-1_F20": {
+          "ud_total_cost": 3.8244535603678558,
+          "mean_task_delay_s": 0.26969109612989506,
+          "ud_cumulative_energy_j": 16.25940484977481,
+          "suav_mean_energy_j": 159.87766547017054,
+          "wall_mean_ms": 13.843542325077578,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.06802088548744725
+        },
+        "M40_D1-1_F20": {
+          "ud_total_cost": 14.600504484763203,
+          "mean_task_delay_s": 0.5078751325548646,
+          "ud_cumulative_energy_j": 126.66692440899837,
+          "suav_mean_energy_j": 181.04917528190987,
+          "wall_mean_ms": 14.771841977490112,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.15193008527049498
+        },
+        "M60_D1-1_F20": {
+          "ud_total_cost": 28.99137827070635,
+          "mean_task_delay_s": 0.6596631933839309,
+          "ud_cumulative_energy_j": 428.5080495270851,
+          "suav_mean_energy_j": 193.41677838587935,
+          "wall_mean_ms": 15.1528391612228,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.2531560521942077
+        },
+        "M80_D1-1_F20": {
+          "ud_total_cost": 42.551445326492924,
+          "mean_task_delay_s": 0.7099948231516652,
+          "ud_cumulative_energy_j": 930.5784099998909,
+          "suav_mean_energy_j": 197.89407583999042,
+          "wall_mean_ms": 14.694732523523271,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.382660105497929
+        },
+        "M100_D1-1_F20": {
+          "ud_total_cost": 54.22360987511674,
+          "mean_task_delay_s": 0.7089055265813808,
+          "ud_cumulative_energy_j": 1533.4076714733608,
+          "suav_mean_energy_j": 189.97664896085706,
+          "wall_mean_ms": 14.945398962125182,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.4489954725523486
+        },
+        "M60_D0.4-0.4_F20": {
+          "ud_total_cost": 12.150817287756905,
+          "mean_task_delay_s": 0.2824551757493913,
+          "ud_cumulative_energy_j": 95.89996876082364,
+          "suav_mean_energy_j": 162.42791708460518,
+          "wall_mean_ms": 17.407370845554397,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.025353606789250353
+        },
+        "M60_D0.6-0.6_F20": {
+          "ud_total_cost": 18.11984322382851,
+          "mean_task_delay_s": 0.42037429768583295,
+          "ud_cumulative_energy_j": 154.70757367450932,
+          "suav_mean_energy_j": 178.66049423305384,
+          "wall_mean_ms": 16.775448863161728,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.09250026519571444
+        },
+        "M60_D0.8-0.8_F20": {
+          "ud_total_cost": 23.889839540941917,
+          "mean_task_delay_s": 0.5517253181852328,
+          "ud_cumulative_energy_j": 239.12539238738182,
+          "suav_mean_energy_j": 192.22865845018282,
+          "wall_mean_ms": 15.924122074153274,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.16773897058823528
+        },
+        "M60_D1-1_F10": {
+          "ud_total_cost": 32.17930154405075,
+          "mean_task_delay_s": 0.7075831394350744,
+          "ud_cumulative_energy_j": 820.2698959258748,
+          "suav_mean_energy_j": 167.6238163699717,
+          "wall_mean_ms": 11.485207087360322,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.509977356354373
+        },
+        "M60_D1-1_F15": {
+          "ud_total_cost": 30.8934969413957,
+          "mean_task_delay_s": 0.6965241181280726,
+          "ud_cumulative_energy_j": 546.4946600055513,
+          "suav_mean_energy_j": 187.8257166096162,
+          "wall_mean_ms": 13.15380245540291,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.3907554109492149
+        },
+        "M60_D1-1_F25": {
+          "ud_total_cost": 27.589561390122725,
+          "mean_task_delay_s": 0.6365682919163719,
+          "ud_cumulative_energy_j": 284.56437654503736,
+          "suav_mean_energy_j": 200.5663409544794,
+          "wall_mean_ms": 15.225667426129803,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.25330832920529334
+        },
+        "M60_D1-1_F30": {
+          "ud_total_cost": 26.17279926334343,
+          "mean_task_delay_s": 0.6051242203574397,
+          "ud_cumulative_energy_j": 252.52733611031894,
+          "suav_mean_energy_j": 201.3455781556342,
+          "wall_mean_ms": 15.525176582625136,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.22891310500990658
+        }
+      }
+    },
+    "greedy_regret": {
+      "by_protocol": {
+        "upper": {
+          "mean_pct_worse_than_ocm": {
+            "ud_total_cost": 4.768,
+            "mean_task_delay_s": 5.12,
+            "ud_cumulative_energy_j": -2.661,
+            "suav_mean_energy_j": 0.909
+          },
+          "min_pct_worse": {
+            "ud_total_cost": 1.438,
+            "mean_task_delay_s": 1.382,
+            "ud_cumulative_energy_j": -6.993,
+            "suav_mean_energy_j": -0.169
+          },
+          "max_pct_worse": {
+            "ud_total_cost": 6.73,
+            "mean_task_delay_s": 7.286,
+            "ud_cumulative_energy_j": 6.069,
+            "suav_mean_energy_j": 1.84
+          },
+          "mean_wall_ms": 48.82,
+          "mean_infeas_quota_rate_pct": 0.46,
+          "jv_mean_wall_ms": 22.58,
+          "jv_mean_infeas_rate_pct": 0.42
+        },
+        "fixed": {
+          "mean_pct_worse_than_ocm": {
+            "ud_total_cost": 5.181,
+            "mean_task_delay_s": 5.4,
+            "ud_cumulative_energy_j": 0.24,
+            "suav_mean_energy_j": 0.344
+          },
+          "min_pct_worse": {
+            "ud_total_cost": 2.388,
+            "mean_task_delay_s": 2.325,
+            "ud_cumulative_energy_j": -5.935,
+            "suav_mean_energy_j": -2.132
+          },
+          "max_pct_worse": {
+            "ud_total_cost": 6.748,
+            "mean_task_delay_s": 7.311,
+            "ud_cumulative_energy_j": 9.948,
+            "suav_mean_energy_j": 2.631
+          },
+          "mean_wall_ms": 56.92,
+          "mean_infeas_quota_rate_pct": 7.76,
+          "jv_mean_wall_ms": 23.69,
+          "jv_mean_infeas_rate_pct": 2.71
+        }
+      },
+      "total_rem_viol": 0,
+      "total_slots_gt220": 0,
+      "ocm_jv_wins_of_100": {
+        "ud_total_cost": 25,
+        "mean_task_delay_s": 25,
+        "ud_cumulative_energy_j": 8,
+        "suav_mean_energy_j": 19
+      },
+      "ocm_jv_total_wins_of_100": 77,
+      "per_condition": {
+        "M20_D0.2-1_F20": {
+          "ud_total_cost": 2.0525951300547245,
+          "mean_task_delay_s": 0.14477772354474627,
+          "ud_cumulative_energy_j": 8.56900014275882,
+          "suav_mean_energy_j": 146.13573642604192,
+          "wall_mean_ms": 23.52661426481791,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 3.577945543668825e-05
+        },
+        "M40_D0.2-1_F20": {
+          "ud_total_cost": 7.413983605564553,
+          "mean_task_delay_s": 0.2581507202728384,
+          "ud_cumulative_energy_j": 61.921145975026306,
+          "suav_mean_energy_j": 161.38691357712725,
+          "wall_mean_ms": 35.20353717589751,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.00014164305949008498
+        },
+        "M60_D0.2-1_F20": {
+          "ud_total_cost": 14.06008204594201,
+          "mean_task_delay_s": 0.3216694633132348,
+          "ud_cumulative_energy_j": 183.3215289287162,
+          "suav_mean_energy_j": 171.34561467599764,
+          "wall_mean_ms": 47.295078897848725,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.0002472886565160561
+        },
+        "M80_D0.2-1_F20": {
+          "ud_total_cost": 20.688184999030625,
+          "mean_task_delay_s": 0.3496439322985763,
+          "ud_cumulative_energy_j": 369.37493010345014,
+          "suav_mean_energy_j": 178.21452760995243,
+          "wall_mean_ms": 60.62702340842225,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.017775896730504708
+        },
+        "M100_D0.2-1_F20": {
+          "ud_total_cost": 28.062816470643064,
+          "mean_task_delay_s": 0.3778295027167587,
+          "ud_cumulative_energy_j": 538.2504268233212,
+          "suav_mean_energy_j": 185.0968342742238,
+          "wall_mean_ms": 79.02191791404039,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.03248218946180433
+        },
+        "M60_D0.2-0.2_F20": {
+          "ud_total_cost": 5.080408332525114,
+          "mean_task_delay_s": 0.1164250351002681,
+          "ud_cumulative_energy_j": 63.51895277128481,
+          "suav_mean_energy_j": 143.157257354813,
+          "wall_mean_ms": 47.641863321419805,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.0
+        },
+        "M60_D0.2-0.4_F20": {
+          "ud_total_cost": 7.47639616135942,
+          "mean_task_delay_s": 0.1712273545252972,
+          "ud_cumulative_energy_j": 94.94909043231259,
+          "suav_mean_energy_j": 149.7246675638974,
+          "wall_mean_ms": 48.0934592646081,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.0
+        },
+        "M60_D0.2-0.6_F20": {
+          "ud_total_cost": 9.706353166856452,
+          "mean_task_delay_s": 0.22210154584614727,
+          "ud_cumulative_energy_j": 126.0294137727561,
+          "suav_mean_energy_j": 156.61060011565553,
+          "wall_mean_ms": 48.311074561905116,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 3.533069530808366e-05
+        },
+        "M60_D0.2-0.8_F20": {
+          "ud_total_cost": 11.864248677900708,
+          "mean_task_delay_s": 0.2713262514550044,
+          "ud_cumulative_energy_j": 156.18203893017557,
+          "suav_mean_energy_j": 163.7600709730503,
+          "wall_mean_ms": 48.86663149460219,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 7.065639793683318e-05
+        },
+        "M60_D0.2-1_F10": {
+          "ud_total_cost": 16.203266989217763,
+          "mean_task_delay_s": 0.36592304257156183,
+          "ud_cumulative_energy_j": 278.1664004040561,
+          "suav_mean_energy_j": 158.00609365997394,
+          "wall_mean_ms": 48.43965508276597,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.009291972866026003
+        },
+        "M60_D0.2-1_F15": {
+          "ud_total_cost": 15.059627849804235,
+          "mean_task_delay_s": 0.342912081491173,
+          "ud_cumulative_energy_j": 219.10680905832245,
+          "suav_mean_energy_j": 165.19143923663069,
+          "wall_mean_ms": 48.59411199437454,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.00017678464095039422
+        },
+        "M60_D0.2-1_F25": {
+          "ud_total_cost": 13.230761904250972,
+          "mean_task_delay_s": 0.3039365725665749,
+          "ud_cumulative_energy_j": 155.14195215160956,
+          "suav_mean_energy_j": 175.94483621932085,
+          "wall_mean_ms": 49.32979851029813,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.00010588359863057213
+        },
+        "M60_D0.2-1_F30": {
+          "ud_total_cost": 12.5088353631589,
+          "mean_task_delay_s": 0.28787577202406983,
+          "ud_cumulative_energy_j": 139.3509793826557,
+          "suav_mean_energy_j": 177.96175625554304,
+          "wall_mean_ms": 49.72967769228853,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.0
+        },
+        "M20_D1-1_F20": {
+          "ud_total_cost": 3.5788364598830213,
+          "mean_task_delay_s": 0.25251818589999,
+          "ud_cumulative_energy_j": 14.527285761054078,
+          "suav_mean_energy_j": 158.6369147003338,
+          "wall_mean_ms": 24.513216908089817,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.006224289035950635
+        },
+        "M40_D1-1_F20": {
+          "ud_total_cost": 13.227045093444872,
+          "mean_task_delay_s": 0.46131414733027326,
+          "ud_cumulative_energy_j": 103.41632273240764,
+          "suav_mean_energy_j": 183.7429330066965,
+          "wall_mean_ms": 37.02978741331026,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.03152451119297251
+        },
+        "M60_D1-1_F20": {
+          "ud_total_cost": 25.350514117454154,
+          "mean_task_delay_s": 0.5802342521496511,
+          "ud_cumulative_energy_j": 326.89184238960195,
+          "suav_mean_energy_j": 199.41425692921297,
+          "wall_mean_ms": 60.549128513550386,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.058825605194438566
+        },
+        "M80_D1-1_F20": {
+          "ud_total_cost": 36.501712234559555,
+          "mean_task_delay_s": 0.6126210064532667,
+          "ud_cumulative_energy_j": 731.6452910588757,
+          "suav_mean_energy_j": 204.60008732044417,
+          "wall_mean_ms": 87.05126215517521,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.1855491533811729
+        },
+        "M100_D1-1_F20": {
+          "ud_total_cost": 48.36351126445949,
+          "mean_task_delay_s": 0.6428887425677914,
+          "ud_cumulative_energy_j": 1120.4330949046973,
+          "suav_mean_energy_j": 205.01518465218524,
+          "wall_mean_ms": 106.06289798789658,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.3480504789847644
+        },
+        "M60_D0.4-0.4_F20": {
+          "ud_total_cost": 10.160816665050229,
+          "mean_task_delay_s": 0.2328500702005362,
+          "ud_cumulative_energy_j": 127.03790554256962,
+          "suav_mean_energy_j": 157.49212209937437,
+          "wall_mean_ms": 47.95409559458494,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.0
+        },
+        "M60_D0.6-0.6_F20": {
+          "ud_total_cost": 15.243260508345326,
+          "mean_task_delay_s": 0.34934114449724923,
+          "ud_cumulative_energy_j": 190.31081315362104,
+          "suav_mean_energy_j": 171.84085510586868,
+          "wall_mean_ms": 48.33093173825182,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.001905837509705654
+        },
+        "M60_D0.8-0.8_F20": {
+          "ud_total_cost": 20.299665303923405,
+          "mean_task_delay_s": 0.4649887643008418,
+          "ud_cumulative_energy_j": 256.7124010960164,
+          "suav_mean_energy_j": 185.75110637975916,
+          "wall_mean_ms": 51.41124316351488,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.01440423654015887
+        },
+        "M60_D1-1_F10": {
+          "ud_total_cost": 28.98030782903972,
+          "mean_task_delay_s": 0.6549237989989486,
+          "ud_cumulative_energy_j": 491.1694236946261,
+          "suav_mean_energy_j": 180.35343073087915,
+          "wall_mean_ms": 43.601386243477464,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.20175965513586092
+        },
+        "M60_D1-1_F15": {
+          "ud_total_cost": 27.056485763602563,
+          "mean_task_delay_s": 0.6162961277667411,
+          "ud_cumulative_energy_j": 390.68279913314507,
+          "suav_mean_energy_j": 191.38719531692306,
+          "wall_mean_ms": 49.47112292004749,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.08785694091037602
+        },
+        "M60_D1-1_F25": {
+          "ud_total_cost": 23.719779635088525,
+          "mean_task_delay_s": 0.5436082689928345,
+          "ud_cumulative_energy_j": 296.07744579649136,
+          "suav_mean_energy_j": 204.1073653710339,
+          "wall_mean_ms": 66.61777372728102,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.04101169239464481
+        },
+        "M60_D1-1_F30": {
+          "ud_total_cost": 22.42198379503059,
+          "mean_task_delay_s": 0.5140100516245324,
+          "ud_cumulative_energy_j": 277.85387560007933,
+          "suav_mean_energy_j": 206.64263543248617,
+          "wall_mean_ms": 69.6917593490798,
+          "rem_viol": 0,
+          "slots_gt220": 0,
+          "infeasible_quota_rate": 0.03117158508570419
+        }
+      }
+    }
+  }
+}
