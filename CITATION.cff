@@ -17,10 +17,6 @@ authors:
   - family-names: "Liu"
     given-names: "Zhiquan"
     affiliation: "College of Cyber Security, Jinan University, Guangzhou, China"
-  - family-names: "Huang"
-    given-names: "Zixuan"
-    affiliation: "School of Electronics and Communication Engineering, Guangzhou University, Guangzhou, China"
-    email: "zxhuang@gzhu.edu.cn"
 keywords:
   - "multi-UAV-assisted multi-access edge computing"
   - "online task offloading"

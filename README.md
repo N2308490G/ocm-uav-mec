@@ -3,7 +3,7 @@
 Official code, clean-room comparators, pretrained DRL checkpoints, and audited summary evidence for the manuscript:
 
 > **Online Offloading and Resource Allocation With Per-Slot Feasibility Guarantees in Multi-UAV-Assisted Multi-Access Edge Computing**  
-> Wenbiao Yang, Ming Xie, Zhiquan Liu, and Zixuan Huang  
+> Wenbiao Yang, Ming Xie, and Zhiquan Liu  
 > *Prepared for submission to IEEE/ACM Transactions on Networking (ToN).*
 
 ---
@@ -190,7 +190,7 @@ If you use this codebase or checkpoints, please cite our manuscript (see also `C
 ```bibtex
 @article{yang2026ocm,
   title   = {Online Offloading and Resource Allocation With Per-Slot Feasibility Guarantees in Multi-UAV-Assisted Multi-Access Edge Computing},
-  author  = {Yang, Wenbiao and Xie, Ming and Liu, Zhiquan and Huang, Zixuan},
+  author  = {Yang, Wenbiao and Xie, Ming and Liu, Zhiquan},
   journal = {IEEE/ACM Transactions on Networking},
   year    = {2026},
   url     = {https://github.com/N2308490G/ocm-uav-mec},
