@@ -1,0 +1,92 @@
+{
+  "execution_mode": "synthetic_unit_test",
+  "number_suav": 4,
+  "area_m": 1000.0,
+  "luav_xy": [500.0, 500.0],
+  "suav_initial_xy": [[100.0, 100.0], [100.0, 900.0], [900.0, 900.0], [900.0, 100.0]],
+  "luav_height_m": 300.0,
+  "suav_height_m": 100.0,
+  "luav_cpu_hz": 30000000000.0,
+  "suav_cpu_hz": 20000000000.0,
+  "luav_bandwidth_hz": 10000000.0,
+  "suav_bandwidth_hz": 5000000.0,
+  "deadline_s": 1.0,
+  "max_speed_mps": 25.0,
+  "min_separation_m": 10.0,
+  "local_kappa": 1e-30,
+  "suav_energy_per_cycle_j": 8.2e-9,
+  "gamma_time": 0.7,
+  "gamma_energy": 0.3,
+  "game_max_sweeps": 50,
+  "game_tolerance": 1e-12,
+  "sca_tolerance": 0.01,
+  "sca_max_iterations": 12,
+  "cycles_per_bit": {
+    "distribution": "uniform",
+    "minimum": 500.0,
+    "maximum": 1500.0,
+    "dependence": "independent_synthetic_fixture",
+    "seed": 101,
+    "repetitions": 2,
+    "provenance": {
+      "source_file": "synthetic_fixture",
+      "page_or_section": "unit tests only; not publication evidence",
+      "evidence_sha256": "synthetic_fixture"
+    }
+  },
+  "channel": {
+    "carrier_hz": 2000000000.0,
+    "nakagami_m_los": 2.0,
+    "nakagami_m_nlos": 1.0,
+    "average_power_los": 1.0,
+    "average_power_nlos": 1.0,
+    "draw_order": "server_major_user_minor",
+    "common_random_numbers": true,
+    "los_c1": 10.0,
+    "los_c2": 0.6,
+    "attenuation_los_db": 1.0,
+    "attenuation_nlos_db": 20.0,
+    "noise_dbm": -98.0,
+    "tx_power_w": 0.1,
+    "provenance": {
+      "source_file": "synthetic_fixture",
+      "page_or_section": "unit tests only; not publication evidence",
+      "evidence_sha256": "synthetic_fixture"
+    }
+  },
+  "propulsion": {
+    "c1": 80.0,
+    "c2": 22.0,
+    "c3": 263.4,
+    "c4": 0.0092,
+    "rotor_tip_speed_mps": 120.0,
+    "slot_duration_s": 1.0,
+    "provenance": {
+      "source_file": "synthetic_fixture",
+      "page_or_section": "unit tests only; not He et al. protocol evidence",
+      "evidence_sha256": "synthetic_fixture"
+    }
+  },
+  "energy_control": {
+    "compute_budget_j": [100.0, 100.0, 100.0, 100.0],
+    "propulsion_budget_j": [220.0, 220.0, 220.0, 220.0],
+    "lyapunov_v": 100.0,
+    "provenance": {
+      "source_file": "synthetic_fixture",
+      "page_or_section": "unit tests only; not publication evidence",
+      "evidence_sha256": "synthetic_fixture"
+    }
+  },
+  "initialization": {
+    "user_spatial_distribution": "uniform_square",
+    "initial_heading_distribution": "uniform_0_2pi",
+    "boundary_rule": "reflecting_square",
+    "seeds": [101, 102],
+    "repetitions": 2,
+    "provenance": {
+      "source_file": "synthetic_fixture",
+      "page_or_section": "unit tests only; not publication evidence",
+      "evidence_sha256": "synthetic_fixture"
+    }
+  }
+}

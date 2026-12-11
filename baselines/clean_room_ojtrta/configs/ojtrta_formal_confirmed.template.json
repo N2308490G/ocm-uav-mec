@@ -1,0 +1,92 @@
+{
+  "execution_mode": "formal",
+  "number_suav": 4,
+  "area_m": 1000.0,
+  "luav_xy": [500.0, 500.0],
+  "suav_initial_xy": [[100.0, 100.0], [100.0, 900.0], [900.0, 900.0], [900.0, 100.0]],
+  "luav_height_m": 300.0,
+  "suav_height_m": 100.0,
+  "luav_cpu_hz": 30000000000.0,
+  "suav_cpu_hz": 20000000000.0,
+  "luav_bandwidth_hz": 10000000.0,
+  "suav_bandwidth_hz": 5000000.0,
+  "deadline_s": 1.0,
+  "max_speed_mps": 25.0,
+  "min_separation_m": 10.0,
+  "local_kappa": 1e-28,
+  "suav_energy_per_cycle_j": 8.2e-9,
+  "gamma_time": 0.7,
+  "gamma_energy": 0.3,
+  "game_max_sweeps": 200,
+  "game_tolerance": 1e-12,
+  "sca_tolerance": 0.01,
+  "sca_max_iterations": 30,
+  "cycles_per_bit": {
+    "distribution": null,
+    "minimum": 500.0,
+    "maximum": 1500.0,
+    "dependence": null,
+    "seed": null,
+    "repetitions": null,
+    "provenance": {
+      "source_file": "papers/supp1-3581531.pdf",
+      "page_or_section": null,
+      "evidence_sha256": null
+    }
+  },
+  "channel": {
+    "carrier_hz": null,
+    "nakagami_m_los": null,
+    "nakagami_m_nlos": null,
+    "average_power_los": null,
+    "average_power_nlos": null,
+    "draw_order": null,
+    "common_random_numbers": null,
+    "los_c1": 10.0,
+    "los_c2": 0.6,
+    "attenuation_los_db": 1.0,
+    "attenuation_nlos_db": 20.0,
+    "noise_dbm": -98.0,
+    "tx_power_w": 0.1,
+    "provenance": {
+      "source_file": "papers/supp1-3581531.pdf",
+      "page_or_section": null,
+      "evidence_sha256": null
+    }
+  },
+  "propulsion": {
+    "c1": null,
+    "c2": null,
+    "c3": null,
+    "c4": null,
+    "rotor_tip_speed_mps": 120.0,
+    "slot_duration_s": 1.0,
+    "provenance": {
+      "source_file": "papers/supp1-3581531.pdf",
+      "page_or_section": null,
+      "evidence_sha256": null
+    }
+  },
+  "energy_control": {
+    "compute_budget_j": [null, null, null, null],
+    "propulsion_budget_j": [null, null, null, null],
+    "lyapunov_v": null,
+    "provenance": {
+      "source_file": "papers/supp1-3581531.pdf",
+      "page_or_section": null,
+      "evidence_sha256": null
+    }
+  },
+  "initialization": {
+    "user_spatial_distribution": null,
+    "initial_heading_distribution": null,
+    "boundary_rule": null,
+    "seeds": [],
+    "repetitions": null,
+    "provenance": {
+      "source_file": "papers/supp1-3581531.pdf",
+      "page_or_section": null,
+      "evidence_sha256": null
+    }
+  }
+}

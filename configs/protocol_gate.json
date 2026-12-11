@@ -1,0 +1,110 @@
+{
+  "revision": "2026-11-24_source_dimensional_closure",
+  "reference": {
+    "doi": "10.1109/TON.2025.3581531",
+    "title": "QoE Maximization for Multiple-UAV-Assisted Multi-Access Edge Computing via an Online Joint Optimization Approach",
+    "publisher_layout_pdf": "papers/He_2025_TON_QoE_UAV_MEC.pdf",
+    "publisher_layout_pdf_sha256": "6bec1a02eda38ed7654b5a93dd29d91e01012766f9b142767a6407d47dd96e29",
+    "arxiv_v2_source": "papers/reference_source_2406.11918v2.tar.gz",
+    "arxiv_v2_source_sha256": "891fd787d1ae75cf00838cf9feca752148e8498b602fe3e0f7f28434253d012d",
+    "digitized_points": "papers/published_digitized.csv",
+    "digitized_points_sha256": "65df76e34ff668f88d4f607f6411d70e2c42f761c96fe4e96c8eae206aa4d205",
+    "ieee_final_pdf_obtained": true,
+    "ieee_supplement_obtained": false,
+    "required_supplement": "supp1-3581531.pdf",
+    "supplement_doi_suffix": "10.1109/TON.2025.3581531/mm1"
+  },
+  "mandatory_fields": [
+    {
+      "field": "task_size_sampling_law_and_axis_semantics",
+      "status": "frozen_dual_protocol",
+      "protocol_a": "shared_uniform_0.2_to_D_axis_mbit",
+      "protocol_b": "shared_fixed_D_axis_mbit",
+      "author_exact_sampling_law_confirmed": false
+    },
+    {
+      "field": "cycles_per_bit_sampling_law_and_random_seeds",
+      "status": "human_confirmation_required",
+      "known": "support_500_to_1500_cycles_per_bit",
+      "missing": ["distribution", "dependence", "random_seeds", "repetitions"]
+    },
+    {
+      "field": "evaluation_horizon",
+      "status": "frozen_dual_protocol",
+      "protocol_a": "T100_delta_t_1s_primary",
+      "protocol_b": "T80_figures_3_to_6_alignment_sensitivity"
+    },
+    {
+      "field": "current_vs_next_position_radio_service_order",
+      "status": "closed_source_hybrid",
+      "value": "stage1_q_t_stage2_q_t_plus_1_service_and_move_then_energy_queue_update"
+    },
+    {
+      "field": "carrier_pathloss_small_scale_fading_and_realization_order",
+      "status": "human_confirmation_required",
+      "known": "probabilistic_LoS_NLoS_free_space_Nakagami_m",
+      "missing": ["carrier_frequency", "Nakagami_shape_scale", "link_state_mean_power", "draw_order", "common_random_number_rule"]
+    },
+    {
+      "field": "suav_compute_energy_coefficient_and_units",
+      "status": "closed_dimensional",
+      "value_j_per_cycle": 8.2e-09,
+      "equation": "E_compute=varpi_times_cycles",
+      "unit_test": "J_per_cycle_times_cycles_per_bit_times_bits_equals_J"
+    },
+    {
+      "field": "propulsion_constants_and_slot_duration",
+      "status": "human_confirmation_required",
+      "closed": {"slot_duration_s": 1.0, "rotor_tip_speed_mps": 120.0},
+      "missing": ["C1", "C2", "C3", "C4"]
+    },
+    {
+      "field": "suav_energy_constraint_semantics",
+      "status": "frozen_dual_protocol_with_missing_numeric_split",
+      "protocol_a": "long_term_average_separate_compute_and_propulsion_virtual_queues",
+      "protocol_b": "per_slot_per_SUAV_220J_and_paired_fleet_nonincrease",
+      "missing": ["Ebar_compute", "Ebar_propulsion", "Lyapunov_V"]
+    },
+    {
+      "field": "task_queue_update_and_service_chronology",
+      "status": "closed_source",
+      "value": "fresh_task_per_user_per_slot_no_persistent_application_backlog_energy_queues_update_after_service"
+    },
+    {
+      "field": "initial_user_uav_positions_mobility_and_random_seeds",
+      "status": "human_confirmation_required",
+      "closed": ["LUAV_and_SUAV_positions", "altitudes", "UD_CPU_set", "Gauss_Markov_alpha_mean_speed_sigma"],
+      "missing": ["initial_UD_spatial_distribution", "initial_headings", "boundary_rule", "random_seeds", "repetitions"]
+    },
+    {
+      "field": "controller_service_serial_timing",
+      "status": "frozen_dual_protocol",
+      "protocol_a": "paper_metric_excludes_controller_wall_time",
+      "protocol_b": "controller_wall_plus_max_remote_service_le_1_second"
+    },
+    {
+      "field": "metric_aggregation",
+      "status": "closed_source",
+      "value": "mean_slot_total_UD_cost_mean_user_slot_delay_cumulative_UD_energy_mean_SUAV_slot_energy"
+    }
+  ],
+  "alignment_requirements": {
+    "all_numeric_and_realization_fields_closed": true,
+    "equation_and_unit_tests": true,
+    "causal_timing_and_checkpoint_tests": true,
+    "independent_metric_reconstruction": true,
+    "all_60_digitized_cells_within_frozen_coordinate_tolerance": true,
+    "curve_shape_and_horizon_consistency": true,
+    "digitization_tolerance_used_as_confidence_interval": false,
+    "final_holdout_used_for_alignment": false
+  },
+  "current_gate": {
+    "closed": false,
+    "clean_room_source_scaffold_allowed": true,
+    "paper_equivalent_execution_allowed": false,
+    "paper_eligible_cells": 0,
+    "confirmed_wins": 0,
+    "minimum_required_wins": 55,
+    "sota_established": false
+  }
+}
