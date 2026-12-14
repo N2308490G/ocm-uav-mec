@@ -1,18 +1,23 @@
 {
-  "revision": "2026-11-24_source_dimensional_closure",
+  "revision": "2026-12-14_supplement_verified_gate_open",
   "reference": {
     "doi": "10.1109/TON.2025.3581531",
     "title": "QoE Maximization for Multiple-UAV-Assisted Multi-Access Edge Computing via an Online Joint Optimization Approach",
     "publisher_layout_pdf": "papers/He_2025_TON_QoE_UAV_MEC.pdf",
     "publisher_layout_pdf_sha256": "6bec1a02eda38ed7654b5a93dd29d91e01012766f9b142767a6407d47dd96e29",
+    "local_ieee_official_pdf": "He_2025_TON_QoE_UAV_MEC_IEEE_official.pdf (external IEEE Xplore article, not redistributed)",
+    "local_ieee_official_pdf_sha256": "5f4f8dd372c8bf46843a9b6ba7c6830e9955c71abadf51a4d27da86ed113f2a9",
     "arxiv_v2_source": "papers/reference_source_2406.11918v2.tar.gz",
     "arxiv_v2_source_sha256": "891fd787d1ae75cf00838cf9feca752148e8498b602fe3e0f7f28434253d012d",
     "digitized_points": "papers/published_digitized.csv",
     "digitized_points_sha256": "65df76e34ff668f88d4f607f6411d70e2c42f761c96fe4e96c8eae206aa4d205",
     "ieee_final_pdf_obtained": true,
-    "ieee_supplement_obtained": false,
+    "ieee_supplement_obtained": true,
     "required_supplement": "supp1-3581531.pdf",
-    "supplement_doi_suffix": "10.1109/TON.2025.3581531/mm1"
+    "supplement_local_path": "supp1-3581531.pdf (external IEEE Xplore supplement, not redistributed)",
+    "supplement_sha256": "6d6b768cbdfd5dfd7467c118a83ba5212933f5effe1d27435cc4d620fbcd5358",
+    "supplement_doi_suffix": "10.1109/TON.2025.3581531/mm1",
+    "supplement_audit_note": "Obtained and audited (4 pages: Proofs I-XIV and Supplementary Table I only). Contains no simulation parameter tables; all 5 blocking groups (21 unreported reproducibility-audit specification items) remain open."
   },
   "mandatory_fields": [
     {
@@ -26,7 +31,12 @@
       "field": "cycles_per_bit_sampling_law_and_random_seeds",
       "status": "human_confirmation_required",
       "known": "support_500_to_1500_cycles_per_bit",
-      "missing": ["distribution", "dependence", "random_seeds", "repetitions"]
+      "missing": [
+        "distribution",
+        "dependence",
+        "random_seeds",
+        "repetitions"
+      ]
     },
     {
       "field": "evaluation_horizon",
@@ -43,7 +53,13 @@
       "field": "carrier_pathloss_small_scale_fading_and_realization_order",
       "status": "human_confirmation_required",
       "known": "probabilistic_LoS_NLoS_free_space_Nakagami_m",
-      "missing": ["carrier_frequency", "Nakagami_shape_scale", "link_state_mean_power", "draw_order", "common_random_number_rule"]
+      "missing": [
+        "carrier_frequency",
+        "Nakagami_shape_scale",
+        "link_state_mean_power",
+        "draw_order",
+        "common_random_number_rule"
+      ]
     },
     {
       "field": "suav_compute_energy_coefficient_and_units",
@@ -55,15 +71,27 @@
     {
       "field": "propulsion_constants_and_slot_duration",
       "status": "human_confirmation_required",
-      "closed": {"slot_duration_s": 1.0, "rotor_tip_speed_mps": 120.0},
-      "missing": ["C1", "C2", "C3", "C4"]
+      "closed": {
+        "slot_duration_s": 1.0,
+        "rotor_tip_speed_mps": 120.0
+      },
+      "missing": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ]
     },
     {
       "field": "suav_energy_constraint_semantics",
       "status": "frozen_dual_protocol_with_missing_numeric_split",
       "protocol_a": "long_term_average_separate_compute_and_propulsion_virtual_queues",
       "protocol_b": "per_slot_per_SUAV_220J_and_paired_fleet_nonincrease",
-      "missing": ["Ebar_compute", "Ebar_propulsion", "Lyapunov_V"]
+      "missing": [
+        "Ebar_compute",
+        "Ebar_propulsion",
+        "Lyapunov_V"
+      ]
     },
     {
       "field": "task_queue_update_and_service_chronology",
@@ -73,8 +101,19 @@
     {
       "field": "initial_user_uav_positions_mobility_and_random_seeds",
       "status": "human_confirmation_required",
-      "closed": ["LUAV_and_SUAV_positions", "altitudes", "UD_CPU_set", "Gauss_Markov_alpha_mean_speed_sigma"],
-      "missing": ["initial_UD_spatial_distribution", "initial_headings", "boundary_rule", "random_seeds", "repetitions"]
+      "closed": [
+        "LUAV_and_SUAV_positions",
+        "altitudes",
+        "UD_CPU_set",
+        "Gauss_Markov_alpha_mean_speed_sigma"
+      ],
+      "missing": [
+        "initial_UD_spatial_distribution",
+        "initial_headings",
+        "boundary_rule",
+        "random_seeds",
+        "repetitions"
+      ]
     },
     {
       "field": "controller_service_serial_timing",

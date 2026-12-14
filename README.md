@@ -10,10 +10,10 @@ Official code, clean-room comparators, pretrained DRL checkpoints, and audited s
 
 ## 1. Artifact Scope, Provenance, and Scientific Governance
 
-This repository is structured to comply with IEEE/ACM Artifact Review and Badging guidelines (**Artifacts Available** and **Artifacts Evaluated — Functional & Reusable**):
+This repository packages the locked OCM controller, clean-room comparators, pretrained checkpoints, per-episode Wave 5 matching-control index, and archived summary tables supporting the manuscript:
 
 - **Immutable Algorithm Core:** `ocm/engine.py` (internal release tag `ocm_v1.0`, SHA-256 `1c070d546999fec079ed131e3fceb2c22b6103f02604d8a2b9b3f370649e863a`) is the exact, unmodified source file audited against all theorems, lemmas, propositions, and algorithms in the manuscript. Every evaluation runner verifies its SHA-256 digest before execution.
-- **Non-Author-Equivalent Benchmark Classification:** All six comparators (`OJTRTA`, `EO`, `ERA`, `FLP`, `OCQ`, `PPO-JO`) plus the supplementary adaptive-penalty DRL diagnostic (`PPO-AP-KKT`, archived as `ppo_lag_kkt_seed*.pt` for filename compatibility) are **clean-room** implementations evaluated under a shared, declared development protocol (`formal_eligible = 0/60`, `formal_confirmed = 0/60`). No author source code from He *et al.* (IEEE ToN, Dec. 2025) is included or executed, and no formal cross-paper SOTA claim is made.
+- **Non-Author-Equivalent Benchmark Classification:** All six comparators (`OJTRTA`, `EO`, `ERA`, `FLP`, `OCQ`, `PPO-JO`) plus the supplementary adaptive-penalty DRL diagnostic (`PPO-AP-KKT`, archived as `ppo_lag_kkt_seed*.pt` for filename compatibility) are **clean-room** implementations evaluated under a shared, declared development protocol (`formal_eligible = 0/60`, `formal_confirmed = 0/60`, `paper_equivalent_execution_allowed = false`). Although the official IEEE Xplore supplement (`supp1-3581531.pdf`, SHA-256 `6d6b768c...`) has been obtained and audited (`configs/protocol_gate.json`), it contains only Proofs I–XIV and Supplementary Table I with no simulation parameters, leaving all 21 reproducibility-audit specification items unreported. No author source code from He *et al.* (IEEE ToN, Dec. 2025) is included or executed, and no formal cross-paper SOTA claim is made.
 - **Preconditioned SCA Baseline Disclosure:** Clean-room `OJTRTA`, `EO`, `ERA`, and `OCQ` invoke `baselines/scaled_trajectory.py` (SHA-256 `6f5547ef...`), which solves each SCA subproblem in dimensionless coordinates via SciPy SLSQP; `baselines/wave2.py` provides the continuous-path safety wrapper used in the fallback study.
 - **Holdout-Seed Isolation:** All reported evaluations use development seeds `76112501`–`76112510` (with disjoint RL training/validation seeds `76112001`–`76112410`). Reserved holdout seeds `86111001`–`86111032` remain strictly untouched and are rejected programmatically (`ValueError`) by all runners.
 
@@ -48,15 +48,16 @@ ocm-uav-mec/
 │   └── protocol_gate.json                # Machine-readable protocol-equivalence gate status
 ├── results/
 │   ├── MASTER_EVIDENCE_SUMMARY.json      # Consolidated 10-seed benchmark, ablations, scalability, fading
-│   ├── matching_control_summary.json     # Isolated JV vs. GreedyCost / GreedyRegret control (Table V)
+│   ├── matching_control_summary.json     # Solver-swap JV vs. GreedyCost / GreedyRegret summary (Table V)
+│   ├── wave5_episode_index.json          # Complete 375-episode Wave 5 source index (125 JV + 250 greedy)
 │   ├── track4a_chronology_summary.json   # Common-chronology q(t)/q(t+1) audit (Table S-IV)
 │   ├── track4b_ppolag_summary.json       # 3-seed PPO-AP-KKT evaluation summary (Table S-V)
 │   ├── ocm_v1_stability_5000_audit.json  # 64-job / 320,000-slot long-horizon physical audit (Fig. 7a)
 │   └── energy_decomposition_by_load.csv  # Flight vs. compute energy decomposition (Fig. 7b)
 ├── scripts/
-│   ├── verify_artifact.py                # One-command SHA-256, unit-test, checkpoint & smoke verifier
+│   ├── verify_artifact.py                # Quick SHA-256, unit-test, 10-slot smoke & evidence consistency verifier
 │   ├── eval_benchmark.py                 # CLI runner for paired OCM vs. baseline/ablation episodes
-│   ├── eval_matching_control.py          # CLI runner for isolated JV vs. GreedyCost / GreedyRegret controls
+│   ├── eval_matching_control.py          # Single-episode CLI runner for JV vs. GreedyCost / GreedyRegret controls
 │   └── eval_checkpoints.py               # CLI evaluator for all shipped PyTorch .pt checkpoints
 ├── CHECKSUMS.sha256                      # Standard sha256sum manifest for core artifacts
 ├── CITATION.cff                          # Machine-readable citation metadata
@@ -75,9 +76,9 @@ Verify all core hashes directly using `shasum -a 256 -c CHECKSUMS.sha256` (macOS
 | `ocm/engine.py` | Locked OCM controller (`ocm_v1.0`) | 29.7 KB | `1c070d546999...` |
 | `baselines/scaled_trajectory.py` | Preconditioned SLSQP SCA solver | 8.3 KB | `6f5547ef7665...` |
 | `checkpoints/ppo_jo_checkpoint.pt` | Clean-room PPO-JO (`240` updates, `48k` transitions, seeds `76112001–400`) | 529 KB / 132,544 | `53a73bb71f7c...` |
-| `checkpoints/ppo_lag_kkt_seed20261211.pt` | PPO-Lag-KKT seed `20261211` (`best@75` + `final@150`) | 1.05 MB / 132,348 | `ab9d575d06ba...` |
-| `checkpoints/ppo_lag_kkt_seed20261212.pt` | PPO-Lag-KKT seed `20261212` (`best@50` + `final@150`) | 1.05 MB / 132,348 | `d806a1e5c639...` |
-| `checkpoints/ppo_lag_kkt_seed20261213.pt` | PPO-Lag-KKT seed `20261213` (`best@25` + `final@150`) | 1.05 MB / 132,348 | `3aca0c067861...` |
+| `checkpoints/ppo_lag_kkt_seed20261211.pt` | PPO-AP-KKT seed `20261211` (`best@75` + `final@150`) | 1.05 MB / 132,348 | `ab9d575d06ba...` |
+| `checkpoints/ppo_lag_kkt_seed20261212.pt` | PPO-AP-KKT seed `20261212` (`best@50` + `final@150`) | 1.05 MB / 132,348 | `d806a1e5c639...` |
+| `checkpoints/ppo_lag_kkt_seed20261213.pt` | PPO-AP-KKT seed `20261213` (`best@25` + `final@150`) | 1.05 MB / 132,348 | `3aca0c067861...` |
 
 > **Note on `ppo_lag_kkt_seed*.pt` (`PPO-AP-KKT`):** Each file stores both `state_dict` (best validation checkpoint reported in Table S-V) and `final_state_dict` (final update `150` after `90k` transitions per seed, `270k` across 3 seeds), plus the full training curve (`curve`). Because actor rewards penalize normalized violation magnitudes while multipliers update on binary slot-violation indicators, this check is documented in the manuscript as an adaptive-penalty PPO diagnostic (`PPO-AP-KKT`); original checkpoint filenames are retained for hash provenance. All checkpoints run deterministically on CPU with zero GPU requirement.
 
@@ -99,36 +100,37 @@ Tested environment: Python `3.11.18`, NumPy `2.4.6`, SciPy `1.17.1`, PyTorch `2.
 
 ---
 
-## 5. Quickstart: One-Command Artifact Verification (~5 s)
+## 5. Quickstart: Quick Consistency Verification (~5 s)
 
-Run the automated IEEE/ACM Artifact Evaluation verification script from the repository root:
+Run the quick consistency verification script from the repository root. This script strictly separates four lightweight tiers—**source-file SHA-256 hash checks**, **short smoke execution**, **episode-index re-aggregation** (of the 375 indexed Wave 5 episode records, *not* raw per-slot trace replay), and **summary-only checks** (archived JSON provenance/key fields only; does *not* rerun the 1,750-episode benchmark, recompute all derived statistics from raw traces, or constitute independent Artifact Evaluation badging):
 
 ```bash
 python3 scripts/verify_artifact.py
 ```
 
 This command checks:
-1. SHA-256 digests of `ocm/engine.py`, `baselines/scaled_trajectory.py`, and all 4 `.pt` checkpoints;
-2. Programmatic rejection of reserved holdout seeds (`86111001–86111032`);
-3. All **36 unit tests** in `baselines/clean_room_ojtrta/tests/` (equations, KKT optimality, exact potential game, SCA tangents, provenance, and bit-exact numerical identity of `FrozenOCMAdapter` with `ocm/engine.py`);
-4. A paired 10-slot smoke benchmark (`seed=76112501`, `M=40`, upper protocol) comparing locked **OCM** against **OJTRTA, EO, ERA, FLP, OCQ**, pretrained **PPO-JO**, and pretrained **PPO-Lag-KKT**, asserting zero OCM physical violations (`E_n <= 220 J`, `RemViol == 0`, `MinSep >= 10 m`, `H_LSA <= 169`);
-5. Consistency of all audited summary files under `results/`.
+1. **Source-file SHA-256 hashes:** digests of `ocm/engine.py`, `baselines/scaled_trajectory.py`, all 4 `.pt` checkpoints, and every entry in `CHECKSUMS.sha256`;
+2. **Holdout-seed guard:** programmatic rejection of reserved holdout seeds (`86111001–86111032`);
+3. **Unit tests (36 tests):** `baselines/clean_room_ojtrta/tests/` (equations, KKT optimality, exact potential game, SCA tangents, provenance, and bit-exact numerical identity of `FrozenOCMAdapter` with `ocm/engine.py`);
+4. **Short 10-slot smoke benchmark** (`seed=76112501`, `M=40`, upper protocol): locked **OCM** vs. **OJTRTA, EO, ERA, FLP, OCQ**, pretrained **PPO-JO**, and pretrained **PPO-AP-KKT**, asserting zero OCM physical violations (`E_n <= 220 J`, `RemViol == 0`, `MinSep >= 10 m`, `H_LSA <= 169`);
+5. **Evidence checks under `results/` and `configs/`**, distinguishing:
+   - **Episode-index re-aggregation:** re-aggregates all `375` indexed Wave 5 episode records in `results/wave5_episode_index.json` (verifying `greedy_producer_script_sha256 = a661438c...` on all 250 greedy records and `aggregation_script_sha256 = 2e585f1d...`) against `results/matching_control_summary.json` (does not replay 375 raw per-slot trajectory files);
+   - **Summary-only checks:** checks archived provenance and key fields in `configs/protocol_gate.json`, `MASTER_EVIDENCE_SUMMARY.json`, `track4a_chronology_summary.json`, `track4b_ppolag_summary.json`, and `ocm_v1_stability_5000_audit.json`.
 
-Expected output excerpt:
+Illustrative output format (not a substitute for an actual verification log):
 
 ```text
-[1/5] Verifying SHA-256 digests of frozen code and checkpoints...
+[1/5] [SOURCE-FILE SHA-256 HASHES] Verifying frozen code, checkpoints, and CHECKSUMS.sha256...
       OK  ocm/engine.py (1c070d546999...)
-      ...
+      OK  CHECKSUMS.sha256 (16/16 manifest entries matched)
 [3/5] Running clean_room_ojtrta unit test suite (36 tests)...
-      Ran 36 tests in 0.09s  OK
-[4/5] Running paired 10-slot smoke benchmark (seed=76112501, M=40, upper protocol)...
-      Method             |  UD Cost | Delay (s) | UD E (J) | SUAV E (J) | Max E (J) | RemViol | MinSep (m)
-      -------------------+----------+-----------+----------+------------+-----------+---------+-----------
-      OCM (locked)       |    6.313 |    0.2202 |     4.97 |     153.61 |    163.84 |       0 |     632.21
-      OJTRTA             |    6.479 |    0.2254 |     5.63 |     178.35 |    283.57 |       0 |     559.97
+      Ran 36 tests ... OK
+[4/5] [SHORT 10-SLOT SMOKE] Running paired 10-slot smoke benchmark (seed=76112501, M=40, upper protocol)...
       ...
-ALL ARTIFACT CHECKS PASSED in ~5s.
+[5/5] Validating evidence under results/ & configs/ (episode-index re-aggregation vs. summary-only checks)...
+      OK  [EPISODE-INDEX RE-AGGREGATION] wave5_episode_index.json (375 indexed records; ...)
+      OK  [SUMMARY-ONLY CHECK] configs/protocol_gate.json, MASTER_EVIDENCE_SUMMARY.json, ...
+ALL QUICK CONSISTENCY CHECKS PASSED in ~5s.
 ```
 
 ---
@@ -168,7 +170,8 @@ python3 scripts/eval_checkpoints.py --users 60 --protocol upper --seed 76112501 
 # Attach OCM's certified resource allocator (+ExactDecode diagnostic)
 python3 scripts/eval_checkpoints.py --users 60 --protocol fixed --exact-decode --seed 76112501 --slots 100
 
-# Isolated matching attribution control: Modified JV vs. GreedyCost / GreedyRegret (Table V)
+# Single-episode solver-swap matching control demo: Modified JV vs. GreedyCost / GreedyRegret
+# (Table V summarizes the full archived 5-seed x 25-condition records in results/wave5_episode_index.json)
 python3 scripts/eval_matching_control.py --users 60 --protocol upper --seed 76112501 --slots 100
 ```
 
@@ -176,8 +179,8 @@ python3 scripts/eval_matching_control.py --users 60 --protocol upper --seed 7611
 
 | Paper Exhibit | Shipped Audited File | Key Verified Figures |
 | :--- | :--- | :--- |
-| Tables III–IV, Figs. 3–6 | `results/MASTER_EVIDENCE_SUMMARY.json` (`benchmark_7methods_10seeds`) | 10-seed, 25-condition 7-method benchmark; OCM mean rank `1.69/7`, `0/150` Pareto dominated, `25/25` cost & delay wins among deadline-compliant comparators, `92/100` wins vs. OJTRTA |
-| Table V (matching rows) | `results/matching_control_summary.json` | Isolated JV vs. `GreedyCost` (`+30.36% / +20.95%` cost, `8.4x–35x` fewer infeasible quotas) and `GreedyRegret` (`+4.77% / +5.18%` cost on `25/25` conditions, `2.2x–2.4x` faster), `0` violations |
+| Tables III–IV, Figs. 3–6 | `results/MASTER_EVIDENCE_SUMMARY.json` (`benchmark_7methods_10seeds`) | 10-seed, 25-condition 7-method benchmark; OCM mean rank `1.69/7`, `0/150` Pareto dominated, `25/25` cost & delay wins among comparators with remote-violation rates below `0.01%` (`OJTRTA`, `OCQ`, `FLP` at `0%`; `ERA` at `0.00065%`, `7` remote violations), `92/100` wins vs. OJTRTA (`0` violations among the 7 main-benchmark controllers) |
+| Table V (matching rows) | `results/matching_control_summary.json` + `results/wave5_episode_index.json` | 5-seed solver-swap control (`375` indexed episodes: `125` matched Wave 1 JV + `250` archived greedy produced by `a661438c...` and aggregated by `2e585f1d...`; visited quota sequences may diverge; uncontrolled wall-clock timings omitted). `GreedyCost`: `+30.36% / +20.95%` cost increase (`23.15% / 17.15%` JV savings), unified assignment-failure rate `14.68% / 22.87%` vs. JV `0.43% / 3.96%` (`34.3x / 5.8x`). `GreedyRegret` (Vogel-style): `+4.77% / +5.18%` cost increase (`4.53% / 4.91%` JV savings), unified assignment-failure rate `0.46% / 7.76%` vs. JV `0.43% / 3.96%` (`1.1x / 2.0x`). Both lose `25/25` conditions on cost and delay to JV and preserve `0` safety violations |
 | Table V–VI, Fig. 7(c–d), Fig. 8(a–b) | `results/MASTER_EVIDENCE_SUMMARY.json` | Component ablations, $\lambda$-Pareto frontier, isolated scalability up to $M=150$ (`9.3x–12.0x` speedup for $M \ge 60$), 12-config OJTRTA sensitivity, Nakagami-$m$ fading |
 | Fig. 7(a) | `results/ocm_v1_stability_5000_audit.json` | `64` jobs $\times$ `5,000` slots = `320,000` slots, `0` physical violations (`max E_n = 219.999 J`, `min sep = 44.32 m`) |
 | Fig. 7(b) | `results/energy_decomposition_by_load.csv` | Mean flight energy `126.9–127.6 J` across $M \in [20, 100]$, compute utilization `4.1% -> 92.7%` of residual cap |

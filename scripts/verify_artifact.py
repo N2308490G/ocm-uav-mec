@@ -1,19 +1,16 @@
 #!/usr/bin/env python3
-"""One-command IEEE/ACM Artifact Evaluation verifier for the OCM release package.
+"""Quick local consistency verifier for the OCM release package.
 
-Checks performed (deterministic, CPU-only, single-threaded BLAS):
-  1. SHA-256 integrity of frozen ocm/engine.py, baselines/scaled_trajectory.py,
-     all four trained .pt checkpoints, and reference configuration files.
-  2. Holdout-seed isolation guard (verifies seeds 86111001-86111032 raise ValueError).
-  3. Clean-room OJTRTA equation, KKT, game, SCA, provenance, and numerical-identity
-     unit test suite (36 tests).
-  4. Paired 10-slot smoke benchmark on development seed 76112501 (M=40, upper
-     protocol, D in [0.2, 0.8] Mb, F_s=20 GHz) executing:
-       - Locked OCM (ocm/engine.py) with hard per-slot safety assertions
-       - Clean-room OJTRTA, EO, ERA, FLP, OCQ
-       - Pretrained PPO-JO checkpoint (checkpoints/ppo_jo_checkpoint.pt)
-       - Pretrained PPO-Lag-KKT checkpoint (checkpoints/ppo_lag_kkt_seed20261211.pt)
-  5. Consistency check of the shipped audited summary evidence files.
+Scope (deterministic, CPU-only, single-threaded BLAS, ~5 s):
+  This script strictly separates four lightweight verification tiers:
+    (1) Source-file SHA-256 hash checks (frozen engine, checkpoints, configs, summaries);
+    (2) Short smoke checks (holdout-seed guard, 36 unit tests, 10-slot paired smoke);
+    (3) Episode-index re-aggregation of the 375 indexed Wave 5 episode records in
+        results/wave5_episode_index.json against results/matching_control_summary.json
+        (re-aggregates indexed episode metrics; does NOT replay 375 raw per-slot traces);
+    (4) Summary-only checks on archived JSON summaries and protocol-gate metadata
+        (does NOT rerun the 1,750-episode benchmark or recompute all derived statistics).
+  It does NOT constitute full benchmark reproduction or independent Artifact Evaluation badging.
 """
 from __future__ import annotations
 
@@ -64,13 +61,28 @@ def sha256_file(path: Path) -> str:
 
 
 def check_hashes() -> None:
-    print("[1/5] Verifying SHA-256 digests of frozen code and checkpoints...")
+    print("[1/5] [SOURCE-FILE SHA-256 HASHES] Verifying frozen code, checkpoints, and CHECKSUMS.sha256...")
     for rel, expected in EXPECTED_HASHES.items():
         p = ROOT / rel
         assert p.is_file(), f"Missing required artifact file: {rel}"
         actual = sha256_file(p)
         assert actual == expected, f"SHA-256 mismatch for {rel}: {actual} != {expected}"
         print(f"      OK  {rel} ({actual[:12]}...)")
+
+    manifest_path = ROOT / "CHECKSUMS.sha256"
+    assert manifest_path.is_file(), "Missing CHECKSUMS.sha256"
+    manifest_checked = 0
+    for line in manifest_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        expected, rel = line.split(None, 1)
+        p = ROOT / rel
+        assert p.is_file(), f"Missing file listed in CHECKSUMS.sha256: {rel}"
+        actual = sha256_file(p)
+        assert actual == expected, f"CHECKSUMS.sha256 mismatch for {rel}: {actual} != {expected}"
+        manifest_checked += 1
+    print(f"      OK  CHECKSUMS.sha256 ({manifest_checked}/{manifest_checked} manifest entries matched)")
 
 
 def check_holdout_guard() -> None:
@@ -101,7 +113,7 @@ def run_unit_tests() -> None:
 
 
 def run_smoke_benchmark() -> None:
-    print("[4/5] Running paired 10-slot smoke benchmark (seed=76112501, M=40, upper protocol)...")
+    print("[4/5] [SHORT 10-SLOT SMOKE] Running paired 10-slot smoke benchmark (seed=76112501, M=40, upper protocol)...")
     import wave1 as W
     import ppo_jo as P3
     import ppo_lag_kkt as P4
@@ -138,7 +150,7 @@ def run_smoke_benchmark() -> None:
     ppo_res = P3.evaluate_ppo_episode(ppo_model, seed, cond, slots=slots, deterministic=True)
     rows_summary.append(("PPO-JO (ckpt)", W.episode_metrics(ppo_res["rows"])))
 
-    # 4. Pretrained PPO-Lag-KKT checkpoint (all 3 seeds verified loadable; run seed 20261211)
+    # 4. Pretrained PPO-AP-KKT checkpoint (archived as ppo_lag_kkt_seed*.pt; run seed 20261211)
     for s_id in (20261211, 20261212, 20261213):
         ck_lag = torch.load(
             ROOT / f"checkpoints/ppo_lag_kkt_seed{s_id}.pt",
@@ -149,7 +161,7 @@ def run_smoke_benchmark() -> None:
         lag_model.load_state_dict(ck_lag["state_dict"])
         if s_id == 20261211:
             lag_res = P4.eval_lag_episode(lag_model, seed, cond, slots=slots, use_exact_decoder=False)
-            rows_summary.append(("PPO-Lag-KKT (s11)", W.episode_metrics(lag_res["rows"])))
+            rows_summary.append(("PPO-AP-KKT (s11)", W.episode_metrics(lag_res["rows"])))
 
     print("      Method             |  UD Cost | Delay (s) | UD E (J) | SUAV E (J) | Max E (J) | RemViol | MinSep (m)")
     print("      -------------------+----------+-----------+----------+------------+-----------+---------+-----------")
@@ -160,8 +172,104 @@ def run_smoke_benchmark() -> None:
         )
 
 
+def check_wave5_from_episode_index() -> None:
+    """Re-aggregate Wave 5 matching-control metrics from the 375 indexed episode records."""
+    idx = json.loads((ROOT / "results/wave5_episode_index.json").read_text(encoding="utf-8"))
+    summary = json.loads((ROOT / "results/matching_control_summary.json").read_text(encoding="utf-8"))
+
+    expected_prod_sha = "a661438cbbfb0ec1e563d45e0820865b838f1929b4b92a5b0ba9fe6cb196f090"
+    expected_agg_sha = "2e585f1dc0551534b587d3d8fe85df5651823dc731918f73f2cde0acf7c08b7f"
+    assert idx["engine_sha256"] == EXPECTED_HASHES["ocm/engine.py"]
+    assert summary["engine_sha256"] == EXPECTED_HASHES["ocm/engine.py"]
+    assert idx["greedy_producer_script_sha256"] == expected_prod_sha
+    assert summary["greedy_producer_script_sha256"] == expected_prod_sha
+    assert idx["aggregation_script_sha256"] == expected_agg_sha
+    assert summary["aggregation_script_sha256"] == expected_agg_sha
+    jv_eps = idx["jv_episodes"]
+    gr_eps = idx["greedy_episodes"]
+    assert len(jv_eps) == 125 and len(gr_eps) == 250 and idx["total_episodes"] == 375
+
+    # Verify per-episode provenance, script lineage, algebraic denominator identity, and zero violations
+    for rec in gr_eps:
+        assert rec["script_sha256"] == expected_prod_sha, f"Unexpected producer hash in {rec['cond']} {rec['seed']}"
+    for rec in jv_eps + gr_eps:
+        assert rec["engine_sha256"] == EXPECTED_HASHES["ocm/engine.py"]
+        assert rec["unique_quotas_evaluated"] == rec["assignment_calls"] - rec["energy_repair_reassignments"], (
+            f"Denominator identity violated in {rec['mode']} {rec['cond']} {rec['seed']}"
+        )
+        assert rec["remote_deadline_violations"] == 0
+        assert rec["slots_suav_gt_220j"] == 0
+        assert rec["max_per_slot_suav_energy_j"] <= 220.0 + 1e-8
+        assert rec["min_continuous_separation_m"] >= 10.0 - 1e-8
+
+    # Group by (mode, cond)
+    by_mode_cond: dict[str, dict[str, list[dict]]] = {"jv": {}, "greedy_cost": {}, "greedy_regret": {}}
+    cond_cfg: dict[str, dict] = {}
+    for rec in jv_eps + gr_eps:
+        by_mode_cond[rec["mode"]].setdefault(rec["cond"], []).append(rec)
+        cond_cfg[rec["cond"]] = rec["config"]
+
+    assert len(cond_cfg) == 25
+    upper_cks = [ck for ck, c in cond_cfg.items() if c["data_min_mbit"] < c["data_max_mbit"]] + ["M60_D0.2-0.2_F20"]
+    fixed_cks = [ck for ck, c in cond_cfg.items() if c["data_min_mbit"] == c["data_max_mbit"]]
+    assert len(upper_cks) == 13 and len(fixed_cks) == 13
+
+    metrics = ("ud_total_cost", "mean_task_delay_s", "ud_cumulative_energy_j", "suav_mean_energy_j")
+
+    def agg_mode(mode: str) -> dict[str, dict]:
+        out = {}
+        for ck, recs in by_mode_cond[mode].items():
+            assert len(recs) == 5, f"{mode} {ck} has {len(recs)} seeds != 5"
+            fail = sum(r["assignment_failures"] for r in recs)
+            uniq = sum(r["unique_quotas_evaluated"] for r in recs)
+            out[ck] = {m: float(np.mean([r[m] for r in recs])) for m in metrics}
+            out[ck]["fail_rate"] = fail / max(uniq, 1)
+        return out
+
+    jv_agg = agg_mode("jv")
+    for prot, cks in (("upper", upper_cks), ("fixed", fixed_cks)):
+        jv_fr_pct = 100.0 * float(np.mean([jv_agg[ck]["fail_rate"] for ck in cks]))
+        assert abs(jv_fr_pct - summary["jv_reference"]["assignment_failure_rate_pct"][prot]) < 1e-4
+
+    for mode in ("greedy_cost", "greedy_regret"):
+        g_agg = agg_mode(mode)
+        v_sum = summary["variants"][mode]
+        wins = {m: sum(1 for ck in cond_cfg if jv_agg[ck][m] < g_agg[ck][m]) for m in metrics}
+        assert wins == v_sum["ocm_jv_wins_of_100"], f"{mode} wins mismatch: {wins}"
+        assert sum(wins.values()) == v_sum["ocm_jv_total_wins_of_100"]
+        assert wins["ud_total_cost"] == 25 and wins["mean_task_delay_s"] == 25
+
+        for prot, cks in (("upper", upper_cks), ("fixed", fixed_cks)):
+            bp = v_sum["by_protocol"][prot]
+            for m in metrics:
+                inc = 100.0 * float(np.mean([(g_agg[ck][m] - jv_agg[ck][m]) / jv_agg[ck][m] for ck in cks]))
+                sav = 100.0 * float(np.mean([(g_agg[ck][m] - jv_agg[ck][m]) / g_agg[ck][m] for ck in cks]))
+                assert abs(inc - bp["greedy_pct_increase_over_jv"][m]) < 1e-3, f"{mode}/{prot}/{m} inc mismatch"
+                assert abs(sav - bp["jv_pct_savings_vs_greedy"][m]) < 1e-3, f"{mode}/{prot}/{m} sav mismatch"
+            g_fr_pct = 100.0 * float(np.mean([g_agg[ck]["fail_rate"] for ck in cks]))
+            assert abs(g_fr_pct - bp["assignment_failure_rate_pct"]) < 1e-4, f"{mode}/{prot} fail_rate mismatch"
+
+    print(
+        "      OK  [EPISODE-INDEX RE-AGGREGATION] wave5_episode_index.json (375 indexed records; "
+        "producer a661438c / aggregator 2e585f1d; does not replay raw per-slot traces) matches "
+        "matching_control_summary.json (0 violations; GreedyCost +30.36%/+20.95% inc, 23.15%/17.15% "
+        "JV savings, fail 14.68%/22.87% vs JV 0.43%/3.96%; GreedyRegret +4.77%/+5.18% inc, "
+        "4.53%/4.91% JV savings, fail 0.46%/7.76%)."
+    )
+
+
 def check_evidence_files() -> None:
-    print("[5/5] Validating audited summary evidence files under results/...")
+    print("[5/5] Validating evidence under results/ & configs/ (episode-index re-aggregation vs. summary-only checks)...")
+    check_wave5_from_episode_index()
+
+    gate = json.loads((ROOT / "configs/protocol_gate.json").read_text(encoding="utf-8"))
+    assert gate["reference"]["ieee_supplement_obtained"] is True
+    assert gate["reference"]["supplement_sha256"] == "6d6b768cbdfd5dfd7467c118a83ba5212933f5effe1d27435cc4d620fbcd5358"
+    assert gate["current_gate"]["closed"] is False
+    assert gate["current_gate"]["paper_equivalent_execution_allowed"] is False
+    assert gate["current_gate"]["paper_eligible_cells"] == 0
+    assert gate["current_gate"]["confirmed_wins"] == 0
+
     master = json.loads((ROOT / "results/MASTER_EVIDENCE_SUMMARY.json").read_text(encoding="utf-8"))
     t4a = json.loads((ROOT / "results/track4a_chronology_summary.json").read_text(encoding="utf-8"))
     t4b = json.loads((ROOT / "results/track4b_ppolag_summary.json").read_text(encoding="utf-8"))
@@ -178,7 +286,12 @@ def check_evidence_files() -> None:
     assert t4a["suites"]["tight_06_07"]["common_qnext_fphi"]["oj_rem_viol"] == 103
     assert t4a["suites"]["tight_06_07"]["common_qnext_fresh"]["oj_rem_viol"] == 169
     assert len(t4b["evals"]) == 6
-    print("      OK  MASTER_EVIDENCE_SUMMARY.json, track4a/4b summaries, and 320,000-slot audit verified.")
+    print(
+        "      OK  [SUMMARY-ONLY CHECK] configs/protocol_gate.json (supplement 6d6b768c obtained; "
+        "author-equivalence gate open 0/60), MASTER_EVIDENCE_SUMMARY.json, track4a/4b summaries, and "
+        "320,000-slot audit JSON checked for archived consistency only (raw-trace reruns and full "
+        "derived-statistic recomputation are not executed by this quick verifier)."
+    )
 
 
 def main() -> None:
@@ -188,7 +301,7 @@ def main() -> None:
     run_unit_tests()
     run_smoke_benchmark()
     check_evidence_files()
-    print(f"\nALL ARTIFACT CHECKS PASSED in {time.perf_counter() - t0:.2f}s.")
+    print(f"\nALL QUICK CONSISTENCY CHECKS PASSED in {time.perf_counter() - t0:.2f}s.")
 
 
 if __name__ == "__main__":

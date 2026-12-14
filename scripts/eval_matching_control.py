@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
-"""Isolated Matching Attribution Control: Exact Modified JV vs. Capacity-Respecting Greedy.
+"""Solver-Swap Matching Attribution Control: Exact Modified JV vs. Capacity-Respecting Greedy.
 
 Replaces ONLY scipy.optimize.linear_sum_assignment inside OCM's fixed-quota evaluator
 while keeping ALL other components identical to locked ocm/engine.py (SHA-256 1c070d54...):
   - Same certified causal motion (q', E^fl, residual cap_n)
   - Same slot-start rates R_{s,m}(q(t)) and uniform-share masked cost matrix
-  - Same 57-request quota search (P=8, G=6, RNG seed ^ 0x6E372A91)
+  - Same 57-request quota search rules/budget (P=8, G=6, RNG seed ^ 0x6E372A91)
   - Same R=3 primal-dual energy repair loop and dual-price update
   - Same exact_plan / decode_resources and lexicographic (S, C) objective (lambda=0.35)
+
+Because incumbent updates can change leader-mixed children in later generations,
+this script measures the total solver-swap effect under fixed search rules/budget.
+Single-episode CLI wall-clock timings are quick local diagnostics; Table V in the
+manuscript aggregates the archived 5-seed x 25-condition records in
+results/wave5_episode_index.json and omits uncontrolled wall-clock comparisons.
 
 Comparators:
   - OCM (jv)          : exact modified Jonker-Volgenant matching (SciPy)
@@ -246,12 +252,12 @@ def run_episode(assign_mode: str, seed: int, users: int, protocol: str, data_max
         "wall_mean_ms": float(np.mean(walls) * 1000.0),
         "rem_viol": rem_viol,
         "slots_gt220": slots_gt220,
-        "infeasible_quota_rate_pct": 100.0 * infeas_q / max(req_q, 1),
+        "assignment_failure_rate_pct": 100.0 * infeas_q / max(req_q, 1),
     }
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Isolated JV vs. Greedy Matching Attribution Control")
+    ap = argparse.ArgumentParser(description="Solver-Swap JV vs. Greedy Matching Attribution Control")
     ap.add_argument("--users", type=int, default=60)
     ap.add_argument("--protocol", choices=["upper", "fixed"], default="upper")
     ap.add_argument("--data-max", type=float, default=1.0)
@@ -260,9 +266,9 @@ def main() -> None:
     ap.add_argument("--slots", type=int, default=100)
     args = ap.parse_args()
 
-    print(f"Isolated Matching Control (M={args.users}, {args.protocol}, D={args.data_max} Mb, F={args.suav_cpu} GHz, seed={args.seed}, T={args.slots})")
-    print(f"{'Assigner':<18} | {'UD Cost':>8} | {'Delay (s)':>9} | {'UD E (J)':>8} | {'SUAV E':>7} | {'Wall ms':>7} | {'Infeas%':>7} | {'Viol':>4}")
-    print("-" * 86)
+    print(f"Solver-Swap Matching Control (M={args.users}, {args.protocol}, D={args.data_max} Mb, F={args.suav_cpu} GHz, seed={args.seed}, T={args.slots})")
+    print(f"{'Assigner':<18} | {'UD Cost':>8} | {'Delay (s)':>9} | {'UD E (J)':>8} | {'SUAV E':>7} | {'Wall ms':>7} | {'AssignFail%':>11} | {'Viol':>4}")
+    print("-" * 90)
     base = None
     for mode, label in [("jv", "OCM (Modified JV)"), ("greedy_cost", "OCM-GreedyCost"), ("greedy_regret", "OCM-GreedyRegret")]:
         r = run_episode(mode, args.seed, args.users, args.protocol, args.data_max, args.suav_cpu, args.slots)
@@ -275,9 +281,10 @@ def main() -> None:
         print(
             f"{label:<18} | {r['ud_total_cost']:8.3f} | {r['mean_task_delay_s']:9.4f} | "
             f"{r['ud_cumulative_energy_j']:8.2f} | {r['suav_mean_energy_j']:7.2f} | "
-            f"{r['wall_mean_ms']:7.2f} | {r['infeasible_quota_rate_pct']:6.2f}% | "
+            f"{r['wall_mean_ms']:7.2f} | {r['assignment_failure_rate_pct']:10.2f}% | "
             f"{r['rem_viol'] + r['slots_gt220']:4d}{delta}"
         )
+    print("Note: CLI Wall ms is a single-episode local diagnostic; Table V aggregates archived 5-seed runs in results/wave5_episode_index.json.")
 
 
 if __name__ == "__main__":
