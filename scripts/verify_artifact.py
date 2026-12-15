@@ -4,7 +4,8 @@
 Scope (deterministic, CPU-only, single-threaded BLAS, ~5 s):
   This script strictly separates four lightweight verification tiers:
     (1) Source-file SHA-256 hash checks (frozen engine, checkpoints, configs, summaries);
-    (2) Short smoke checks (holdout-seed guard, 36 unit tests, 10-slot paired smoke);
+    (2) Short smoke & regression checks (holdout-seed guard, 36 unit tests, CLI ablation/motion
+        boundary & Prop. 3 dual-bound regression checks, and a 10-slot paired smoke benchmark);
     (3) Episode-index re-aggregation of the 375 indexed Wave 5 episode records in
         results/wave5_episode_index.json against results/matching_control_summary.json
         (re-aggregates indexed episode metrics; does NOT replay 375 raw per-slot traces);
@@ -100,7 +101,7 @@ def check_holdout_guard() -> None:
 
 
 def run_unit_tests() -> None:
-    print("[3/5] Running clean_room_ojtrta unit test suite (36 tests)...")
+    print("[3/5] Running clean_room_ojtrta unit test suite (36 tests) & CLI/boundary regressions...")
     cmd = [sys.executable, "-m", "unittest", "discover", "-s", "clean_room_ojtrta/tests", "-v"]
     proc = subprocess.run(cmd, cwd=BASELINES, capture_output=True, text=True, check=False)
     if proc.returncode != 0:
@@ -110,6 +111,42 @@ def run_unit_tests() -> None:
     last_lines = [ln for ln in proc.stderr.strip().splitlines() if ln.strip()][-3:]
     for ln in last_lines:
         print(f"      {ln}")
+
+    # Regression A: eval_benchmark.py CLI ablations (OCM-NoRepair R=1, OCM-NoSearch G=0, OCM-Static, OCM-CostOnly)
+    cli_cmd = [
+        sys.executable,
+        str(ROOT / "scripts/eval_benchmark.py"),
+        "--methods", "OCM-NoSearch", "OCM-NoRepair", "OCM-Static", "OCM-CostOnly",
+        "--users", "60", "--protocol", "upper", "--data-max", "1.0",
+        "--seed", "76112501", "--slots", "1",
+    ]
+    cli_proc = subprocess.run(cli_cmd, cwd=ROOT, capture_output=True, text=True, check=False)
+    if cli_proc.returncode != 0:
+        print(cli_proc.stdout)
+        print(cli_proc.stderr, file=sys.stderr)
+        raise RuntimeError(f"CLI ablation regression failed with exit code {cli_proc.returncode}")
+    assert "OCM-NoSearch" in cli_proc.stdout and "14.226" in cli_proc.stdout, (
+        f"OCM-NoSearch CLI regression mismatch:\n{cli_proc.stdout}"
+    )
+
+    # Regression B: Tier-2 common-translation separation fallback (12 m -> 2 m blocked, tier-2 preserves 12.0 m)
+    from ocm import engine as E
+    spec = E.canonical_spec(dict(
+        users=2, slots=1, seed=76112501, case_id="sep_boundary", split="development",
+        data_min_mbit=0.5, data_max_mbit=0.5, suav_cpu_ghz=20.0,
+    ))
+    server_xy = np.array([[500.0, 500.0], [100.0, 100.0], [112.0, 100.0], [900.0, 900.0], [900.0, 100.0]])
+    user_xy = np.array([[105.0, 100.0], [107.0, 100.0]])
+    vel = np.zeros((2, 2))
+    cycles = np.array([1e9, 1e9])
+    _, _, min_sep, mode, attempts = E.certified_causal_motion(user_xy, vel, server_xy, cycles, spec)
+    assert int(mode) == 2 and int(attempts) == 2 and float(min_sep) >= 12.0 - 1e-9, (
+        f"Tier-2 common-translation regression failed: mode={mode}, attempts={attempts}, min_sep={min_sep}"
+    )
+    print(
+        "      OK  CLI ablation regression (OCM-NoSearch/NoRepair/Static/CostOnly) & "
+        f"tier-2 common-translation guard (mode={mode}, attempts={attempts}, min_sep={min_sep:.2f} m)"
+    )
 
 
 def run_smoke_benchmark() -> None:
@@ -274,6 +311,7 @@ def check_evidence_files() -> None:
     t4a = json.loads((ROOT / "results/track4a_chronology_summary.json").read_text(encoding="utf-8"))
     t4b = json.loads((ROOT / "results/track4b_ppolag_summary.json").read_text(encoding="utf-8"))
     stab = json.loads((ROOT / "results/ocm_v1_stability_5000_audit.json").read_text(encoding="utf-8"))
+    opt_s = json.loads((ROOT / "results/optimality_and_S_audit_summary.json").read_text(encoding="utf-8"))
 
     assert master["integrity"]["engine_sha256"] == EXPECTED_HASHES["ocm/engine.py"]
     assert master["formal_eligible"] == "0/60"
@@ -286,11 +324,20 @@ def check_evidence_files() -> None:
     assert t4a["suites"]["tight_06_07"]["common_qnext_fphi"]["oj_rem_viol"] == 103
     assert t4a["suites"]["tight_06_07"]["common_qnext_fresh"]["oj_rem_viol"] == 169
     assert len(t4b["evals"]) == 6
+    assert opt_s["engine_sha256"] == EXPECTED_HASHES["ocm/engine.py"]
+    assert opt_s["propulsion_bracket_proof"]["certified_power_floor_W"] == 126.07
+    assert opt_s["dual_lower_bound_25000_slots"]["total_slots"] == 25000
+    assert opt_s["dual_lower_bound_25000_slots"]["all_positive_L"] is True
+    assert opt_s["primary_objective_S_audit"]["ocm_main_offloaded_tasks"] == 927275
+    assert opt_s["primary_objective_S_audit"]["ocm_main_remote_violations"] == 0
+    assert opt_s["primary_objective_S_audit"]["ocm_rank1_condition_mean_S_of_25"] == 25
+    assert opt_s["primary_objective_S_audit"]["vs_main_comparators"]["OJTRTA"]["episode_wins_of_250"] == 250
     print(
         "      OK  [SUMMARY-ONLY CHECK] configs/protocol_gate.json (supplement 6d6b768c obtained; "
-        "author-equivalence gate open 0/60), MASTER_EVIDENCE_SUMMARY.json, track4a/4b summaries, and "
-        "320,000-slot audit JSON checked for archived consistency only (raw-trace reruns and full "
-        "derived-statistic recomputation are not executed by this quick verifier)."
+        "author-equivalence gate open 0/60), MASTER_EVIDENCE_SUMMARY.json, track4a/4b summaries, "
+        "optimality_and_S_audit_summary.json (25,000-slot Prop. 3 dual LB & 25/25 primary-S wins; "
+        "0/927,275 offloaded timeouts), and 320,000-slot audit JSON checked for archived consistency "
+        "only (raw-trace reruns and full derived-statistic recomputation are not executed here)."
     )
 
 

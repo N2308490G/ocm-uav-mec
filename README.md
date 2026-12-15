@@ -53,6 +53,7 @@ ocm-uav-mec/
 │   ├── track4a_chronology_summary.json   # Common-chronology q(t)/q(t+1) audit (Table S-IV)
 │   ├── track4b_ppolag_summary.json       # 3-seed PPO-AP-KKT evaluation summary (Table S-V)
 │   ├── ocm_v1_stability_5000_audit.json  # 64-job / 320,000-slot long-horizon physical audit (Fig. 7a)
+│   ├── optimality_and_S_audit_summary.json # Prop. 3 25,000-slot dual LB, slot-36 diagnostic & primary-S audit (Tables III, V, S-VI)
 │   └── energy_decomposition_by_load.csv  # Flight vs. compute energy decomposition (Fig. 7b)
 ├── scripts/
 │   ├── verify_artifact.py                # Quick SHA-256, unit-test, 10-slot smoke & evidence consistency verifier
@@ -111,26 +112,27 @@ python3 scripts/verify_artifact.py
 This command checks:
 1. **Source-file SHA-256 hashes:** digests of `ocm/engine.py`, `baselines/scaled_trajectory.py`, all 4 `.pt` checkpoints, and every entry in `CHECKSUMS.sha256`;
 2. **Holdout-seed guard:** programmatic rejection of reserved holdout seeds (`86111001–86111032`);
-3. **Unit tests (36 tests):** `baselines/clean_room_ojtrta/tests/` (equations, KKT optimality, exact potential game, SCA tangents, provenance, and bit-exact numerical identity of `FrozenOCMAdapter` with `ocm/engine.py`);
+3. **Unit tests (36 tests) & CLI/boundary regressions:** `baselines/clean_room_ojtrta/tests/` (equations, KKT optimality, exact potential game, SCA tangents, provenance, and bit-exact numerical identity of `FrozenOCMAdapter` with `ocm/engine.py`), plus CLI regressions for `OCM-NoSearch`/`OCM-NoRepair`/`OCM-Static`/`OCM-CostOnly` and the tier-2 common-translation separation fallback (`12 m -> 2 m`);
 4. **Short 10-slot smoke benchmark** (`seed=76112501`, `M=40`, upper protocol): locked **OCM** vs. **OJTRTA, EO, ERA, FLP, OCQ**, pretrained **PPO-JO**, and pretrained **PPO-AP-KKT**, asserting zero OCM physical violations (`E_n <= 220 J`, `RemViol == 0`, `MinSep >= 10 m`, `H_LSA <= 169`);
 5. **Evidence checks under `results/` and `configs/`**, distinguishing:
    - **Episode-index re-aggregation:** re-aggregates all `375` indexed Wave 5 episode records in `results/wave5_episode_index.json` (verifying `greedy_producer_script_sha256 = a661438c...` on all 250 greedy records and `aggregation_script_sha256 = 2e585f1d...`) against `results/matching_control_summary.json` (does not replay 375 raw per-slot trajectory files);
-   - **Summary-only checks:** checks archived provenance and key fields in `configs/protocol_gate.json`, `MASTER_EVIDENCE_SUMMARY.json`, `track4a_chronology_summary.json`, `track4b_ppolag_summary.json`, and `ocm_v1_stability_5000_audit.json`.
+   - **Summary-only checks:** checks archived provenance and key fields in `configs/protocol_gate.json`, `MASTER_EVIDENCE_SUMMARY.json`, `optimality_and_S_audit_summary.json`, `track4a_chronology_summary.json`, `track4b_ppolag_summary.json`, and `ocm_v1_stability_5000_audit.json`.
 
 Illustrative output format (not a substitute for an actual verification log):
 
 ```text
 [1/5] [SOURCE-FILE SHA-256 HASHES] Verifying frozen code, checkpoints, and CHECKSUMS.sha256...
       OK  ocm/engine.py (1c070d546999...)
-      OK  CHECKSUMS.sha256 (16/16 manifest entries matched)
-[3/5] Running clean_room_ojtrta unit test suite (36 tests)...
+      OK  CHECKSUMS.sha256 (17/17 manifest entries matched)
+[3/5] Running clean_room_ojtrta unit test suite (36 tests) & CLI/boundary regressions...
       Ran 36 tests ... OK
+      OK  CLI ablation regression (OCM-NoSearch/NoRepair/Static/CostOnly) & tier-2 common-translation guard ...
 [4/5] [SHORT 10-SLOT SMOKE] Running paired 10-slot smoke benchmark (seed=76112501, M=40, upper protocol)...
       ...
 [5/5] Validating evidence under results/ & configs/ (episode-index re-aggregation vs. summary-only checks)...
       OK  [EPISODE-INDEX RE-AGGREGATION] wave5_episode_index.json (375 indexed records; ...)
-      OK  [SUMMARY-ONLY CHECK] configs/protocol_gate.json, MASTER_EVIDENCE_SUMMARY.json, ...
-ALL QUICK CONSISTENCY CHECKS PASSED in ~5s.
+      OK  [SUMMARY-ONLY CHECK] configs/protocol_gate.json, MASTER_EVIDENCE_SUMMARY.json, optimality_and_S_audit_summary.json, ...
+ALL QUICK CONSISTENCY CHECKS PASSED in ~6s.
 ```
 
 ---
@@ -139,26 +141,26 @@ ALL QUICK CONSISTENCY CHECKS PASSED in ~5s.
 
 ### 6.1 Paired Benchmark & Ablations (`scripts/eval_benchmark.py`)
 
-Evaluate locked OCM, its ablations (`OCM-Fast`, `OCM-NoSearch`, `OCM-Hover`, `OCM-NoRepair`), and all clean-room baselines on identical exogenous traces:
+Evaluate locked OCM, its Table V ablations (`OCM-NoSearch` / `OCM-Fast`, `OCM-Static` / `OCM-Hover`, `OCM-NoRepair` with `R=1`, `OCM-CostOnly` with `lambda=0`), and all clean-room baselines on identical exogenous traces (`EO` and `OCQ` default to the manuscript's Wave 2 continuous-path safe-iterate fallback wrapper; pass `--no-safe-fallback` to disable it, and incomplete/failed episodes exit with code `1` rather than summarizing partial slots):
 
 ```bash
 # Default M=60 upper-bound protocol (100 slots, seed 76112501)
 python3 scripts/eval_benchmark.py \
   --methods OCM OJTRTA EO ERA FLP OCQ PPO-JO \
-  --users 60 --protocol upper --data-max 0.8 --suav-cpu 20.0 --seed 76112501 --slots 100
+  --users 60 --protocol upper --data-max 1.0 --suav-cpu 20.0 --seed 76112501 --slots 100
 
-# Fixed-size heavy-load condition (M=100, D=0.8 Mb fixed)
+# Fixed-size heavy-load condition (M=100, D=1.0 Mb fixed)
 python3 scripts/eval_benchmark.py \
-  --methods OCM OCM-Fast OCM-Hover OCM-NoRepair OJTRTA \
-  --users 100 --protocol fixed --data-max 0.8 --seed 76112501 --slots 100
+  --methods OCM OCM-NoSearch OCM-Static OCM-NoRepair OCM-CostOnly OJTRTA \
+  --users 100 --protocol fixed --data-max 1.0 --seed 76112501 --slots 100
 
 # Stochastic Nakagami-m fading channel (Fig. 8b)
 python3 scripts/eval_benchmark.py \
-  --methods OCM OJTRTA --users 60 --protocol upper --channel nakagami --seed 76112501 --slots 100
+  --methods OCM OJTRTA --users 60 --protocol upper --data-max 1.0 --channel nakagami --seed 76112501 --slots 100
 
 # Tight remote deadline T^max = 0.6 s (Fig. 8c)
 python3 scripts/eval_benchmark.py \
-  --methods OCM PPO-JO PPO-JO+Decode --users 60 --protocol upper --deadline 0.6 --seed 76112501 --slots 100
+  --methods OCM PPO-JO PPO-JO+Decode --users 60 --protocol upper --data-max 1.0 --deadline 0.6 --seed 76112501 --slots 100
 ```
 
 ### 6.2 Evaluating Pretrained DRL Checkpoints & Isolated Matching Controls
@@ -180,6 +182,7 @@ python3 scripts/eval_matching_control.py --users 60 --protocol upper --seed 7611
 | Paper Exhibit | Shipped Audited File | Key Verified Figures |
 | :--- | :--- | :--- |
 | Tables III–IV, Figs. 3–6 | `results/MASTER_EVIDENCE_SUMMARY.json` (`benchmark_7methods_10seeds`) | 10-seed, 25-condition 7-method benchmark; OCM mean rank `1.69/7`, `0/150` Pareto dominated, `25/25` cost & delay wins among comparators with remote-violation rates below `0.01%` (`OJTRTA`, `OCQ`, `FLP` at `0%`; `ERA` at `0.00065%`, `7` remote violations), `92/100` wins vs. OJTRTA (`0` violations among the 7 main-benchmark controllers) |
+| Prop. 3, Tables III, V, S-VI | `results/optimality_and_S_audit_summary.json` | Full `25,000`-slot universal dual lower bound (`mean 0.523%`, `median 0.349%`, `p95 1.588%`, `p99 2.658%`, `max 15.410%`, `21,949/25,000 <= 1%`), slot-36 reassignment diagnostic (`-8.36%` $S$, true gap $\in [9.12\%, 15.41\%]$), post-hoc primary objective $S$ across `1,750` episodes (`25/25` condition-mean `#1`, `250/250` vs. OJTRTA), `0/927,275` offloaded timeouts, and `5`-seed ablation $\Delta S$ |
 | Table V (matching rows) | `results/matching_control_summary.json` + `results/wave5_episode_index.json` | 5-seed solver-swap control (`375` indexed episodes: `125` matched Wave 1 JV + `250` archived greedy produced by `a661438c...` and aggregated by `2e585f1d...`; visited quota sequences may diverge; uncontrolled wall-clock timings omitted). `GreedyCost`: `+30.36% / +20.95%` cost increase (`23.15% / 17.15%` JV savings), unified assignment-failure rate `14.68% / 22.87%` vs. JV `0.43% / 3.96%` (`34.3x / 5.8x`). `GreedyRegret` (Vogel-style): `+4.77% / +5.18%` cost increase (`4.53% / 4.91%` JV savings), unified assignment-failure rate `0.46% / 7.76%` vs. JV `0.43% / 3.96%` (`1.1x / 2.0x`). Both lose `25/25` conditions on cost and delay to JV and preserve `0` safety violations |
 | Table V–VI, Fig. 7(c–d), Fig. 8(a–b) | `results/MASTER_EVIDENCE_SUMMARY.json` | Component ablations, $\lambda$-Pareto frontier, isolated scalability up to $M=150$ (`9.3x–12.0x` speedup for $M \ge 60$), 12-config OJTRTA sensitivity, Nakagami-$m$ fading |
 | Fig. 7(a) | `results/ocm_v1_stability_5000_audit.json` | `64` jobs $\times$ `5,000` slots = `320,000` slots, `0` physical violations (`max E_n = 219.999 J`, `min sep = 44.32 m`) |
