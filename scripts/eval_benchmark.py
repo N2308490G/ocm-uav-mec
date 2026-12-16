@@ -38,6 +38,7 @@ if str(BASELINES) not in sys.path:
 import ppo_jo as P3  # noqa: E402
 import wave1 as W  # noqa: E402
 import wave2 as W2  # noqa: E402
+import wave3_common as C  # noqa: E402
 
 OCM_ABLATIONS = {
     "OCM": {},
@@ -65,19 +66,16 @@ def run_method(
             if method != "OCM" or abs(deadline - 1.0) > 1e-12:
                 raise ValueError("Nakagami adapter supports locked OCM at T^max=1.0 s only")
             return W.run_ocm_adapter_episode(seed, cond, channel="nakagami", slots=slots)
-        if method == "OCM" and abs(deadline - 1.0) > 1e-12:
-            # Evaluate remote deadline violations against the requested deadline T^max
-            return W2.run_v1_episode(seed, cond, deadline=deadline, slots=slots)
         if abs(deadline - 1.0) > 1e-12:
-            overrides["deadline_s"] = deadline
-        res = W.run_ocm_episode(seed, cond, overrides=overrides, slots=slots)
-        if abs(deadline - 1.0) > 1e-12 and res.get("error") is None:
-            for r in res["rows"]:
-                r["remote_deadline_violations"] = int(r["max_remote_delay"] > deadline + 1e-8) if r["offloaded"] > 0 else 0
-        return res
+            if method == "OCM":
+                return W2.run_v1_episode(seed, cond, deadline=deadline, slots=slots)
+            return C.run_ocm_v1_audit(seed, cond, overrides=overrides, deadline=deadline, slots=slots)
+        return W.run_ocm_episode(seed, cond, overrides=overrides, slots=slots)
     if method in ("OJTRTA", "EO", "ERA", "FLP", "OCQ"):
         if abs(deadline - 1.0) > 1e-12:
-            raise ValueError("Use baselines/common_chronology.py for tight-deadline analytical baseline evaluations")
+            if method == "OJTRTA" and channel == "mean":
+                return C.run_ojtrta_deadline_episode(seed, cond, deadline=deadline, slots=slots)
+            raise ValueError("Use baselines/common_chronology.py for non-OJTRTA/fading tight-deadline baseline evaluations")
         if safe_fallback and channel == "mean" and method in ("EO", "OCQ"):
             return W2.run_reference_fallback_episode(method, seed, cond, slots=slots)
         return W.run_reference_episode(method, seed, cond, channel=channel, slots=slots)

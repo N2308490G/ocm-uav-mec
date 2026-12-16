@@ -158,9 +158,9 @@ python3 scripts/eval_benchmark.py \
 python3 scripts/eval_benchmark.py \
   --methods OCM OJTRTA --users 60 --protocol upper --data-max 1.0 --channel nakagami --seed 76112501 --slots 100
 
-# Tight remote deadline T^max = 0.6 s (Fig. 8c)
+# Tight remote deadline T^max = 0.6 s (Fig. 8c native hybrid chronology; see baselines/common_chronology.py for matched q(t)/q(t+1) scoring)
 python3 scripts/eval_benchmark.py \
-  --methods OCM PPO-JO PPO-JO+Decode --users 60 --protocol upper --data-max 1.0 --deadline 0.6 --seed 76112501 --slots 100
+  --methods OCM OJTRTA PPO-JO PPO-JO+Decode --users 60 --protocol upper --data-max 1.0 --deadline 0.6 --seed 76112501 --slots 100
 ```
 
 ### 6.2 Evaluating Pretrained DRL Checkpoints & Isolated Matching Controls
@@ -181,14 +181,14 @@ python3 scripts/eval_matching_control.py --users 60 --protocol upper --seed 7611
 
 | Paper Exhibit | Shipped Audited File | Key Verified Figures |
 | :--- | :--- | :--- |
-| Tables III–IV, Figs. 3–6 | `results/MASTER_EVIDENCE_SUMMARY.json` (`benchmark_7methods_10seeds`) | 10-seed, 25-condition 7-method benchmark; OCM mean rank `1.69/7`, `0/150` Pareto dominated, `25/25` cost & delay wins among comparators with remote-violation rates below `0.01%` (`OJTRTA`, `OCQ`, `FLP` at `0%`; `ERA` at `0.00065%`, `7` remote violations), `92/100` wins vs. OJTRTA (`0` violations among the 7 main-benchmark controllers) |
+| Tables III–IV, Figs. 3–6 | `results/MASTER_EVIDENCE_SUMMARY.json` (`benchmark_7methods_10seeds`) | 10-seed, 25-condition 7-method benchmark; OCM mean rank `1.69/7`, `0/150` Pareto dominated, `88/100` rank-1 cells among comparators with `<0.01%` remote violations (`91/100` among strictly `0%` remote-violation comparators; `25/25` cost & delay wins under both filters), `92/100` wins vs. OJTRTA (`0` violations among the 7 main-benchmark controllers) |
 | Prop. 3, Tables III, V, S-VI | `results/optimality_and_S_audit_summary.json` | Full `25,000`-slot universal dual lower bound (`mean 0.523%`, `median 0.349%`, `p95 1.588%`, `p99 2.658%`, `max 15.410%`, `21,949/25,000 <= 1%`), slot-36 reassignment diagnostic (`-8.36%` $S$, true gap $\in [9.12\%, 15.41\%]$), post-hoc primary objective $S$ across `1,750` episodes (`25/25` condition-mean `#1`, `250/250` vs. OJTRTA), `0/927,275` offloaded timeouts, and `5`-seed ablation $\Delta S$ |
 | Table V (matching rows) | `results/matching_control_summary.json` + `results/wave5_episode_index.json` | 5-seed solver-swap control (`375` indexed episodes: `125` matched Wave 1 JV + `250` archived greedy produced by `a661438c...` and aggregated by `2e585f1d...`; visited quota sequences may diverge; uncontrolled wall-clock timings omitted). `GreedyCost`: `+30.36% / +20.95%` cost increase (`23.15% / 17.15%` JV savings), unified assignment-failure rate `14.68% / 22.87%` vs. JV `0.43% / 3.96%` (`34.3x / 5.8x`). `GreedyRegret` (Vogel-style): `+4.77% / +5.18%` cost increase (`4.53% / 4.91%` JV savings), unified assignment-failure rate `0.46% / 7.76%` vs. JV `0.43% / 3.96%` (`1.1x / 2.0x`). Both lose `25/25` conditions on cost and delay to JV and preserve `0` safety violations |
 | Table V–VI, Fig. 7(c–d), Fig. 8(a–b) | `results/MASTER_EVIDENCE_SUMMARY.json` | Component ablations, $\lambda$-Pareto frontier, isolated scalability up to $M=150$ (`9.3x–12.0x` speedup for $M \ge 60$), 12-config OJTRTA sensitivity, Nakagami-$m$ fading |
 | Fig. 7(a) | `results/ocm_v1_stability_5000_audit.json` | `64` jobs $\times$ `5,000` slots = `320,000` slots, `0` physical violations (`max E_n = 219.999 J`, `min sep = 44.32 m`) |
-| Fig. 7(b) | `results/energy_decomposition_by_load.csv` | Mean flight energy `126.9–127.6 J` across $M \in [20, 100]$, compute utilization `4.1% -> 92.7%` of residual cap |
+| Fig. 7(b) | `results/energy_decomposition_by_load.csv` | 16-seed $\times$ 80-slot load decomposition: mean flight energy `126.9–127.6 J` across $M \in [20, 100]$, local UD energy share `4.1% -> 92.7%` of total UD energy, mean SUAV compute `18.6% -> 58.2%` of residual cap |
 | Fig. 8(c), Table S-IV | `results/track4a_chronology_summary.json` | Common-chronology scoring (`q(t)` & `q(t+1)`): OCM `92/100` wins invariant; `0` vs. `103`/`169` remote violations at $T^{\max}\in\{0.6,0.7\}\,\mathrm{s}$ |
-| Table S-V | `results/track4b_ppolag_summary.json` | 3-seed `PPO-AP-KKT` diagnostic (`best@75/50/25`): OCM wins `81/79/88` of `100` cells (`mean 82.7/100`) |
+| Table S-V | `results/track4b_ppolag_summary.json` | 3-seed `PPO-AP-KKT` diagnostic (`best@75/50/25`): OCM wins `81/79/88` of `100` cells (`mean 82.7/100`); `115/125/77` per-SUAV worst-mean $>220\,\mathrm{J}$ episodes (`80/82/37` fleet-mean) |
 
 ---
 

@@ -143,9 +143,30 @@ def run_unit_tests() -> None:
     assert int(mode) == 2 and int(attempts) == 2 and float(min_sep) >= 12.0 - 1e-9, (
         f"Tier-2 common-translation regression failed: mode={mode}, attempts={attempts}, min_sep={min_sep}"
     )
+
+    # Regression C: Tight-deadline paired CLI check (OCM, OJTRTA, OCM-NoSearch at T^max=0.6 s) + Prop. 3 bracket & identity
+    td_cmd = [
+        sys.executable,
+        str(ROOT / "scripts/eval_benchmark.py"),
+        "--methods", "OCM", "OJTRTA", "OCM-NoSearch",
+        "--users", "40", "--protocol", "upper", "--data-max", "1.0",
+        "--deadline", "0.6", "--seed", "76112501", "--slots", "2",
+    ]
+    td_proc = subprocess.run(td_cmd, cwd=ROOT, capture_output=True, text=True, check=False)
+    if td_proc.returncode != 0:
+        print(td_proc.stdout)
+        print(td_proc.stderr, file=sys.stderr)
+        raise RuntimeError(f"Tight-deadline CLI regression failed with exit code {td_proc.returncode}")
+    grid = np.linspace(0.0, 25.0, 25001)
+    p_min_bracket = float(np.min(
+        80.0 * (1.0 + 3.0 * grid[:-1] ** 2 / 120.0 ** 2)
+        + 22.0 * np.sqrt(np.sqrt(263.4 + grid[1:] ** 4 / 4.0) - grid[1:] ** 2 / 2.0)
+        + 0.0092 * grid[:-1] ** 3
+    ))
+    assert p_min_bracket >= 126.07, f"Propulsion bracket violated: {p_min_bracket}"
     print(
-        "      OK  CLI ablation regression (OCM-NoSearch/NoRepair/Static/CostOnly) & "
-        f"tier-2 common-translation guard (mode={mode}, attempts={attempts}, min_sep={min_sep:.2f} m)"
+        "      OK  CLI ablation & 0.6s tight-deadline regressions, Prop. 3 power bracket "
+        f"({p_min_bracket:.3f} W >= 126.07 W), & tier-2 separation guard (mode={mode}, min_sep={min_sep:.2f} m)"
     )
 
 
